@@ -25,61 +25,52 @@
     const DEFAULT_MEMORY_FILE = path.join(MEMORY_DIR, "memory.json");
 
 
-    function getMemoryPaths() {
-        const store = memoryStorage.getStore();
-        const userId = store?.userId;
+ 
 
-        // Հիշողության գործողություններն առանց
-        // օգտատիրոջ կոնտեքստի արգելված են։
-        if (
-            typeof userId !== "string" ||
-            !/^USER_\d{3,}$/.test(userId)
-        ) {
-            throw new Error(
-                "USER_MEMORY_CONTEXT_REQUIRED"
-            );
-        }
+function getMemoryPaths() {
+    const store = memoryStorage.getStore();
+    const userId = store?.userId;
 
-        const directory = path.join(
-            USERS_DIR,
-            userId
-        );
-
-        const file = path.join(
-            directory,
-            "memory.json"
-        );
-
-        return {
-            directory,
-            file,
-            temp: file + ".tmp",
-            backup: file + ".backup"
-        };
+    if (
+        typeof userId !== "string" ||
+        !/^USER_\d{3,}$/.test(userId)
+    ) {
+        throw new Error("USER_MEMORY_CONTEXT_REQUIRED");
     }
+
+    const directory = path.join(USERS_DIR, userId);
+
+    return {
+        directory,
+        file: path.join(directory, "memory.json"),
+        backup: path.join(directory, "memory.json.backup")
+    };
+}
+
     // ==========================================
     // ZENIX USER CHAT HISTORY SYSTEM
     // ==========================================
 
-    function getHistoryPaths() {
-        const store = memoryStorage.getStore();
-        const userId = store?.userId;
 
-        if (
-            typeof userId !== "string" ||
-            !/^USER_\d{3,}$/.test(userId)
-        ) {
-            throw new Error("USER_HISTORY_CONTEXT_REQUIRED");
-        }
+function getHistoryPaths() {
+    const store = memoryStorage.getStore();
+    const userId = store?.userId;
 
-        const directory = path.join(USERS_DIR, userId);
-
-        return {
-            directory,
-            file: path.join(directory, "history.json"),
-            temp: path.join(directory, "history.json.tmp")
-        };
+    if (
+        typeof userId !== "string" ||
+        !/^USER_\d{3,}$/.test(userId)
+    ) {
+        throw new Error("USER_HISTORY_CONTEXT_REQUIRED");
     }
+
+    const directory = path.join(USERS_DIR, userId);
+
+    return {
+        directory,
+        file: path.join(directory, "history.json")
+    };
+}
+
 
 
     // ==========================================
@@ -207,12 +198,13 @@ function saveUserChats(chats) {
 
             usedIds.add(chat.id);
 
-            safeChats.push({
-                id: chat.id,
-                title: chat.title.trim(),
-                createdAt,
-                updatedAt
-            });
+           safeChats.push({
+    id: chat.id,
+    title: chat.title.trim(),
+    createdAt,
+    updatedAt,
+    favorite: chat.favorite === true
+});
         }
 
         tempFile =
@@ -1098,69 +1090,133 @@ function userMemoryContext(req, res, next) {
     // ZENIX — CHAT HISTORY SYSTEM
     // ==========================================
 
-    function getUserHistoryFile(userId) {
-        if (!/^USER_\d+$/.test(userId)) {
-            throw new Error("INVALID_USER_ID");
-        }
-
-        const userDirectory = path.join(USERS_DIR, userId);
-
-        if (!fs.existsSync(userDirectory)) {
-            throw new Error("USER_DIRECTORY_NOT_FOUND");
-        }
-
-        return path.join(userDirectory, "history.json");
-    }
-
-    // Կարդալ օգտատիրոջ զրույցների պատմությունը
-    function loadUserHistory(userId) {
-        const historyFile = getUserHistoryFile(userId);
-
-        if (!fs.existsSync(historyFile)) {
-            fs.writeFileSync(historyFile, "[]", "utf8");
-        }
-
-        const history = JSON.parse(
-            fs.readFileSync(historyFile, "utf8")
-        );
-
-        if (!Array.isArray(history)) {
-            throw new Error("INVALID_HISTORY_FILE");
-        }
-
-        return history;
-    }
 
 
 
     // Պահպանել օգտատիրոջ զրույցների պատմությունը
 
-    function saveUserHistory(userId, history) {
+  
+
+function loadUserHistory(userId) {
+    const contextUserId = memoryStorage.getStore()?.userId;
+
+    if (
+        typeof userId !== "string" ||
+        userId !== contextUserId
+    ) {
+        throw new Error("USER_HISTORY_CONTEXT_MISMATCH");
+    }
+
+    const paths = getHistoryPaths();
+
+    // Չստեղծել պանակ կամ ֆայլ կարդալու ժամանակ։
+    if (
+        !fs.existsSync(paths.directory) ||
+        !fs.statSync(paths.directory).isDirectory()
+    ) {
+        return [];
+    }
+
+    if (!fs.existsSync(paths.file)) {
+        return [];
+    }
+
+    const history = JSON.parse(
+        fs.readFileSync(paths.file, "utf8")
+    );
+
+    if (!Array.isArray(history)) {
+        throw new Error("INVALID_HISTORY_FILE");
+    }
+
+    return history;
+}
+
+
+
+
+// Պահպանել օգտատիրոջ զրույցների պատմությունը։
+
+function saveUserHistory(userId, history) {
+    let tempFile = null;
+
+    try {
+        const contextUserId = memoryStorage.getStore()?.userId;
+
+        if (
+            typeof userId !== "string" ||
+            userId !== contextUserId
+        ) {
+            throw new Error("USER_HISTORY_CONTEXT_MISMATCH");
+        }
+
         if (!Array.isArray(history)) {
             throw new Error("INVALID_HISTORY_DATA");
         }
 
-        const historyFile = getUserHistoryFile(userId);
-        const tempFile = historyFile + ".tmp";
+        const paths = getHistoryPaths();
 
-        try {
-            fs.writeFileSync(
-                tempFile,
-                JSON.stringify(history, null, 4),
-                "utf8"
-            );
+        if (
+            !fs.existsSync(paths.directory) ||
+            !fs.statSync(paths.directory).isDirectory()
+        ) {
+            throw new Error("USER_STORAGE_NOT_INITIALIZED");
+        }
 
-            fs.renameSync(tempFile, historyFile);
+        // Յուրաքանչյուր պահպանման համար առանձին ֆայլ։
+        tempFile = path.join(
+            paths.directory,
+            "history.json." +
+            process.pid +
+            "." +
+            crypto.randomUUID() +
+            ".tmp"
+        );
 
-            return true;
-        } catch (error) {
-            if (fs.existsSync(tempFile)) {
-                fs.unlinkSync(tempFile);
+        fs.writeFileSync(
+            tempFile,
+            JSON.stringify(history, null, 4),
+            {
+                encoding: "utf8",
+                flag: "wx"
             }
+        );
 
-            throw error;
+        const verified = JSON.parse(
+            fs.readFileSync(tempFile, "utf8")
+        );
+
+        if (!Array.isArray(verified)) {
+            throw new Error("INVALID_TEMP_HISTORY");
+        }
+
+        fs.renameSync(tempFile, paths.file);
+
+        tempFile = null;
+
+        return true;
+
+    } catch (error) {
+        console.error(
+            "ZENIX HISTORY SAVE ERROR:",
+            error.message
+        );
+
+        throw error;
+
+    } finally {
+        if (tempFile && fs.existsSync(tempFile)) {
+            try {
+                fs.unlinkSync(tempFile);
+            } catch (cleanupError) {
+                console.error(
+                    "HISTORY TEMP CLEANUP ERROR:",
+                    cleanupError.message
+                );
+            }
         }
     }
+}
 
 
     app.post("/api/register", (req, res) => {
@@ -1301,46 +1357,81 @@ function userMemoryContext(req, res, next) {
     // Պաշտպանում ենք անձնական հիշողության ֆայլերը հանրային հասանելիությունից։
 
 
-    /* =====================================================
-    ZENIX SECURITY — PRIVATE FILE PROTECTION
-    ===================================================== */
 
-    app.use((req, res, next) => {
-        const privatePaths = [
-            // Անհատական հիշողություն
-            /^\/memory\.json(?:\.tmp|\.backup)?$/i,
-            /^\/memory_users(?:\/|$)/i,
-            /^\/users(?:\/|$)/i,
-            /^\/legacy(?:\/|$)/i,
+/* =====================================================
+   ZENIX SECURITY — PRIVATE FILE PROTECTION
+   ===================================================== */
 
-            // Օգտատերերի տվյալներ և Token-ներ
-            /^\/users\.json$/i,
-            /^\/[^/]*token[^/]*\.txt$/i,
+app.use((req, res, next) => {
+    let requestPath;
+
+    // Անվտանգ վերծանում
+    try {
+        requestPath = decodeURIComponent(req.path);
+    } catch (error) {
+        return res.sendStatus(404);
+    }
+
+    // Ուղու նորմալացում
+    requestPath = requestPath
+        .replace(/\\/g, "/")
+        .replace(/\/+/g, "/");
+
+    const pathSegments = requestPath
+        .split("/")
+        .filter(Boolean)
+        .map(segment => segment.toLowerCase());
+
+    const isPrivate = pathSegments.some(segment => {
+
+        return (
+
+            // Անհատական տվյալներ և պանակներ
+            /^(?:memory|memory_users|users|legacy)(?:$|[._-])/.test(segment) ||
 
             // Պահուստային պանակներ
-            /^\/SAFE_BACKUP[^/]*(?:\/|$)/i,
-            /^\/users-full-backup[^/]*(?:\/|$)/i,
-            /^\/backup[^/]*(?:\/|$)/i,
+            /^(?:safe_backup|users-full-backup|backup)(?:$|[._-])/.test(segment) ||
 
-            // Սերվերի գաղտնի ֆայլեր
-            /^\/server\.js$/i,
-            /^\/\.env(?:\..*)?$/i,
-            /^\/\.git(?:\/|$)/i
-        ];
+            // ZENIX Recovery պանակներ
+            /^zenix_recovery(?:$|[_-])/.test(segment) ||
 
-        if (privatePaths.some(pattern => pattern.test(req.path))) {
-            return res.sendStatus(404);
-        }
+            // Backend-ի հիմնական ֆայլ
+            /^server\.js$/i.test(segment) ||
 
-        next();
+            // Environment և Git
+            /^\.env(?:$|[._-])/.test(segment) ||
+            segment === ".git" ||
+
+            // Token ֆայլեր
+            /token.*\.txt$/i.test(segment) ||
+
+            // Backup, bak և before ֆայլեր
+            /(?:^|[._-])(?:backup|bak|before)(?:$|[._-])/i.test(segment) ||
+
+            // Recovery և recovered ֆայլեր
+            /(?:^|[._-])(?:recovery|recovered)(?:$|[._-])/i.test(segment) ||
+
+            // Թեստային կոդային և տվյալների ֆայլեր
+            (
+                /(?:^|[._-])test(?:$|[._-])/i.test(segment) &&
+                /\.(?:js|cjs|mjs|ts|json)$/i.test(segment)
+            ) ||
+
+            // Թեստերի պանակներ
+            /^(?:tests|__tests__)$/i.test(segment)
+        );
     });
 
-    // Միայն մեկ հանրային ստատիկ սերվեր
-    app.use(express.static(__dirname));
+    if (isPrivate) {
+        return res.sendStatus(404);
+    }
 
-    /* =====================================================
-    LANGUAGE
-    ===================================================== */
+    next();
+});
+
+
+// Միայն մեկ հանրային ստատիկ սերվեր
+app.use(express.static(__dirname));
 
 
         function reply(armenian, russian, english, language = "Armenian") {
@@ -1634,95 +1725,153 @@ function createMemoryBackup() {
     ===================================================== */
 
 
-    function saveMemory(memory) {
-    
-        const paths = getMemoryPaths();
 
+function saveMemory(memory) {
+    const paths = getMemoryPaths();
 
+    let tempFile = null;
+    let backupTempFile = null;
 
-        let savedSuccessfully = false;
+    try {
+        // Պահոցը պետք է արդեն ստեղծված լինի։
+        if (
+            !fs.existsSync(paths.directory) ||
+            !fs.statSync(paths.directory).isDirectory()
+        ) {
+            throw new Error("USER_STORAGE_NOT_INITIALIZED");
+        }
+
+        const safeMemory = normalizeMemory(memory);
+
+        if (
+            !safeMemory ||
+            typeof safeMemory !== "object" ||
+            Array.isArray(safeMemory)
+        ) {
+            throw new Error("INVALID_MEMORY_DATA");
+        }
+
+        const memoryJSON = JSON.stringify(
+            safeMemory,
+            null,
+            4
+        );
+
+        // Եզակի ժամանակավոր ֆայլ։
+        tempFile = path.join(
+            paths.directory,
+            "memory.json." +
+            process.pid +
+            "." +
+            crypto.randomUUID() +
+            ".tmp"
+        );
+
+        fs.writeFileSync(
+            tempFile,
+            memoryJSON,
+            {
+                encoding: "utf8",
+                flag: "wx"
+            }
+        );
+
+        const verifiedMemory = JSON.parse(
+            fs.readFileSync(tempFile, "utf8")
+        );
+
+        if (
+            !verifiedMemory ||
+            typeof verifiedMemory !== "object" ||
+            Array.isArray(verifiedMemory)
+        ) {
+            throw new Error("INVALID_TEMP_MEMORY");
+        }
+
+        // Հիմնական հիշողության անվտանգ փոխարինում։
+        fs.renameSync(tempFile, paths.file);
+        tempFile = null;
+
+        console.log("ZENIX MEMORY SAVED!");
+
+        // Backup-ի թարմացում՝ առանձին ժամանակավոր ֆայլով։
+        backupTempFile = path.join(
+            paths.directory,
+            "memory.json.backup." +
+            process.pid +
+            "." +
+            crypto.randomUUID() +
+            ".tmp"
+        );
 
         try {
-            fs.mkdirSync(paths.directory, { recursive: true });
-
-            const safeMemory = normalizeMemory(memory);
-
-            const memoryJSON = JSON.stringify(
-                safeMemory,
-                null,
-                4
-            );
-
-            // Ժամանակավոր ֆայլի պահպանում
             fs.writeFileSync(
-                paths.temp,
+                backupTempFile,
                 memoryJSON,
-                "utf8"
+                {
+                    encoding: "utf8",
+                    flag: "wx"
+                }
             );
 
-            // Ստուգում ենք JSON-ը
-            const verifiedMemory = JSON.parse(
-                fs.readFileSync(paths.temp, "utf8")
+            const verifiedBackup = JSON.parse(
+                fs.readFileSync(backupTempFile, "utf8")
             );
 
             if (
-                !verifiedMemory ||
-                typeof verifiedMemory !== "object" ||
-                Array.isArray(verifiedMemory)
+                !verifiedBackup ||
+                typeof verifiedBackup !== "object" ||
+                Array.isArray(verifiedBackup)
             ) {
-                throw new Error("INVALID MEMORY JSON");
+                throw new Error("INVALID_TEMP_BACKUP");
             }
 
-            // Փոխարինում ենք հիմնական ֆայլը
             fs.renameSync(
-                paths.temp,
-                paths.file
+                backupTempFile,
+                paths.backup
             );
 
-            savedSuccessfully = true;
+            backupTempFile = null;
 
-            console.log("ZENIX MEMORY SAVED!");
+            console.log("ZENIX BACKUP UPDATED!");
 
-            console.log(
-                "ZENIX PREFERENCES:",
-                safeMemory.preferences
-            );
-
-            // Backup-ի թարմացում
-            try {
-                fs.copyFileSync(
-                    paths.file,
-                    paths.backup
-                );
-
-                console.log("ZENIX BACKUP UPDATED!");
-
-            } catch (backupError) {
-                console.error(
-                    "BACKUP UPDATE WARNING:",
-                    backupError.message
-                );
-            }
-
-            return true;
-
-        } catch (error) {
+        } catch (backupError) {
             console.error(
-                "MEMORY SAVE ERROR:",
-                error.message
+                "BACKUP UPDATE WARNING:",
+                backupError.message
             );
+        }
 
-            return savedSuccessfully;
+        console.log(
+            "ZENIX PREFERENCES:",
+            safeMemory.preferences
+        );
 
-        } finally {
-            try {
-                if (fs.existsSync(paths.temp)) {
-                    fs.unlinkSync(paths.temp);
+        return true;
+
+    } catch (error) {
+        console.error(
+            "MEMORY SAVE ERROR:",
+            error.message
+        );
+
+        return false;
+
+    } finally {
+        for (const file of [tempFile, backupTempFile]) {
+            if (file && fs.existsSync(file)) {
+                try {
+                    fs.unlinkSync(file);
+                } catch (cleanupError) {
+                    console.error(
+                        "MEMORY TEMP CLEANUP ERROR:",
+                        cleanupError.message
+                    );
                 }
-            } catch {}
+            }
         }
     }
-
+}
 
 
 
@@ -1798,118 +1947,102 @@ function createMemoryBackup() {
     ===================================================== */
 
 
-    function loadMemory() {
-        const paths = getMemoryPaths();
 
-        const empty = normalizeMemory({});
+function loadMemory() {
+    const paths = getMemoryPaths();
 
-        try {
-            fs.mkdirSync(paths.directory, { recursive: true });
+    const empty = normalizeMemory({});
 
-            // 1. Ստուգում ենք հիմնական հիշողությունը
-            if (fs.existsSync(paths.file)) {
-                try {
-                    const raw = JSON.parse(
-                        fs.readFileSync(paths.file, "utf8")
-                    );
+    function readValidMemory(file) {
+        const raw = JSON.parse(
+            fs.readFileSync(file, "utf8")
+        );
 
-                    if (
-                        !raw ||
-                        typeof raw !== "object" ||
-                        Array.isArray(raw)
-                    ) {
-                        throw new Error("INVALID MAIN MEMORY");
-                    }
-
-                    const memory = normalizeMemory(raw);
-
-                    console.log("ZENIX MEMORY LOADED!");
-
-                    // Backup-ի թարմացում
-                    try {
-                        fs.copyFileSync(
-                            paths.file,
-                            paths.backup
-                        );
-
-                        console.log("ZENIX BACKUP UPDATED!");
-
-                    } catch (error) {
-                        console.error(
-                            "BACKUP UPDATE WARNING:",
-                            error.message
-                        );
-                    }
-
-                    return memory;
-
-                } catch (error) {
-                    console.error(
-                        "MAIN MEMORY LOAD ERROR:",
-                        error.message
-                    );
-                }
-            }
-
-            // 2. Փորձում ենք վերականգնել Backup-ից
-            if (fs.existsSync(paths.backup)) {
-                try {
-                    const backup = JSON.parse(
-                        fs.readFileSync(
-                            paths.backup,
-                            "utf8"
-                        )
-                    );
-
-                    if (
-                        !backup ||
-                        typeof backup !== "object" ||
-                        Array.isArray(backup)
-                    ) {
-                        throw new Error("INVALID BACKUP MEMORY");
-                    }
-
-                    const restored = normalizeMemory(backup);
-
-                    // Վերականգնում ենք հիմնական ֆայլը
-                    if (!saveMemory(restored)) {
-                        console.error(
-                            "MEMORY BACKUP RESTORE FAILED"
-                        );
-                    } else {
-                        console.log(
-                            "MEMORY RESTORED FROM BACKUP"
-                        );
-                    }
-
-                    return restored;
-
-                } catch (error) {
-                    console.error(
-                        "BACKUP LOAD ERROR:",
-                        error.message
-                    );
-                }
-            }
-
-            // 3. Երկու ֆայլերն էլ օգտագործելի չեն
-            console.error(
-                "NO VALID MEMORY OR BACKUP FOUND"
-            );
-
-            return empty;
-
-        } catch (error) {
-            console.error(
-                "MEMORY LOAD ERROR:",
-                error.message
-            );
-
-            return empty;
+        if (
+            !raw ||
+            typeof raw !== "object" ||
+            Array.isArray(raw)
+        ) {
+            throw new Error("INVALID_MEMORY_FILE");
         }
+
+        return normalizeMemory(raw);
     }
 
+    try {
+        // Կարդալու ժամանակ պանակ չենք ստեղծում։
+        if (
+            !fs.existsSync(paths.directory) ||
+            !fs.statSync(paths.directory).isDirectory()
+        ) {
+            return empty;
+        }
 
+        // 1. Փորձում ենք կարդալ հիմնական հիշողությունը։
+        if (fs.existsSync(paths.file)) {
+            try {
+                const memory = readValidMemory(paths.file);
+
+                console.log("ZENIX MEMORY LOADED!");
+
+                return memory;
+
+            } catch (error) {
+                console.error(
+                    "MAIN MEMORY LOAD ERROR:",
+                    error.message
+                );
+            }
+        }
+
+        // 2. Հիմնական ֆայլի բացակայության կամ վնասված լինելու
+        // դեպքում փորձում ենք վերականգնել backup-ից։
+        if (fs.existsSync(paths.backup)) {
+            try {
+                const restored = readValidMemory(
+                    paths.backup
+                );
+
+                if (saveMemory(restored)) {
+                    console.log(
+                        "MEMORY RESTORED FROM BACKUP"
+                    );
+                } else {
+                    console.error(
+                        "MEMORY BACKUP RESTORE FAILED"
+                    );
+                }
+
+                // Նույնիսկ եթե վերականգնումը չհաջողվի,
+                // վավեր backup-ի բովանդակությունը վերադարձնում ենք։
+                return restored;
+
+            } catch (error) {
+                console.error(
+                    "BACKUP LOAD ERROR:",
+                    error.message
+                );
+            }
+        }
+
+        // 3. Ոչ մի վավեր ֆայլ չկա։
+        // Վերադարձնում ենք դատարկ հիշողություն՝
+        // առանց ֆայլ ստեղծելու։
+        console.error(
+            "NO VALID MEMORY OR BACKUP FOUND"
+        );
+
+        return empty;
+
+    } catch (error) {
+        console.error(
+            "MEMORY LOAD ERROR:",
+            error.message
+        );
+
+        return empty;
+    }
+}
 
 
 
@@ -2769,139 +2902,139 @@ ${JSON.stringify(text)}
 
 
 
-function saveDetectedMemory(memory, detected) {
-    if (
-        !memory ||
-        typeof memory !== "object" ||
-        Array.isArray(memory) ||
-        !detected ||
-        typeof detected !== "object" ||
-        Array.isArray(detected)
-    ) {
-        return false;
-    }
-
-    const allowedTypes = [
-        "name",
-        "preference",
-        "interest",
-        "fact",
-        "device",
-        "game",
-        "project",
-        "goal",
-        "task"
-    ];
-
-    if (!allowedTypes.includes(detected.type)) {
-        return false;
-    }
-
-    if (
-        !Number.isFinite(detected.confidence) ||
-        detected.confidence < 0.65 ||
-        detected.confidence > 1
-    ) {
-        return false;
-    }
-
-    const value = String(detected.value ?? "").trim();
-
-    if (
-        !value ||
-        value.length > 300 ||
-        isSensitiveMemory(value)
-    ) {
-        return false;
-    }
-
-    // Անվան պահպանում
-    if (detected.type === "name") {
+    function saveDetectedMemory(memory, detected) {
         if (
-            normalizeText(memory.user_name) ===
-            normalizeText(value)
+            !memory ||
+            typeof memory !== "object" ||
+            Array.isArray(memory) ||
+            !detected ||
+            typeof detected !== "object" ||
+            Array.isArray(detected)
         ) {
-            return "exists";
-        }
-
-        memory.user_name = value;
-        return "saved";
-    }
-
-    // Խաղերի պահպանում
-    if (detected.type === "game") {
-        if (detected.category !== null) return false;
-
-        return saveGame(memory, value);
-    }
-
-    // Նախասիրությունների պահպանում
-    if (detected.type === "preference") {
-        if (!Array.isArray(memory.preferences)) {
-            memory.preferences = [];
-        }
-
-        if (typeof detected.category !== "string") {
             return false;
         }
 
-        const category = normalizePreferenceCategory(
-            detected.category
-        );
+        const allowedTypes = [
+            "name",
+            "preference",
+            "interest",
+            "fact",
+            "device",
+            "game",
+            "project",
+            "goal",
+            "task"
+        ];
 
-        if (!category || category.length > 60) {
+        if (!allowedTypes.includes(detected.type)) {
             return false;
         }
 
-        const same = memory.preferences.some(item =>
-            getSavedPreferenceCategory(item) === category &&
-            normalizeText(getSavedPreferenceValue(item)) ===
-            normalizeText(value)
+        if (
+            !Number.isFinite(detected.confidence) ||
+            detected.confidence < 0.65 ||
+            detected.confidence > 1
+        ) {
+            return false;
+        }
+
+        const value = String(detected.value ?? "").trim();
+
+        if (
+            !value ||
+            value.length > 300 ||
+            isSensitiveMemory(value)
+        ) {
+            return false;
+        }
+
+        // Անվան պահպանում
+        if (detected.type === "name") {
+            if (
+                normalizeText(memory.user_name) ===
+                normalizeText(value)
+            ) {
+                return "exists";
+            }
+
+            memory.user_name = value;
+            return "saved";
+        }
+
+        // Խաղերի պահպանում
+        if (detected.type === "game") {
+            if (detected.category !== null) return false;
+
+            return saveGame(memory, value);
+        }
+
+        // Նախասիրությունների պահպանում
+        if (detected.type === "preference") {
+            if (!Array.isArray(memory.preferences)) {
+                memory.preferences = [];
+            }
+
+            if (typeof detected.category !== "string") {
+                return false;
+            }
+
+            const category = normalizePreferenceCategory(
+                detected.category
+            );
+
+            if (!category || category.length > 60) {
+                return false;
+            }
+
+            const same = memory.preferences.some(item =>
+                getSavedPreferenceCategory(item) === category &&
+                normalizeText(getSavedPreferenceValue(item)) ===
+                normalizeText(value)
+            );
+
+            if (same) return "exists";
+
+            return savePreference(memory, category, value)
+                ? "saved"
+                : false;
+        }
+
+        // Մնացած հիշողության բաժինները
+        if (detected.category !== null) {
+            return false;
+        }
+
+        const collection = getMemoryCollection(detected.type);
+
+        const allowedCollections = [
+            "facts",
+            "interests",
+            "devices",
+            "goals",
+            "projects",
+            "games",
+            "tasks"
+        ];
+
+        if (!allowedCollections.includes(collection)) {
+            return false;
+        }
+
+        const result = addMemoryItem(
+            memory,
+            collection,
+            value
         );
 
-        if (same) return "exists";
+        if (result === "exists") return "exists";
 
-        return savePreference(memory, category, value)
-            ? "saved"
-            : false;
+        return result === true ? "saved" : false;
     }
 
-    // Մնացած հիշողության բաժինները
-    if (detected.category !== null) {
-        return false;
-    }
-
-    const collection = getMemoryCollection(detected.type);
-
-    const allowedCollections = [
-        "facts",
-        "interests",
-        "devices",
-        "goals",
-        "projects",
-        "games",
-        "tasks"
-    ];
-
-    if (!allowedCollections.includes(collection)) {
-        return false;
-    }
-
-    const result = addMemoryItem(
-        memory,
-        collection,
-        value
-    );
-
-    if (result === "exists") return "exists";
-
-    return result === true ? "saved" : false;
-}
 
 
 function handleMemoryConfirmation(userMessage) {
     try {
-        // Պահպանում ենք սկզբնական լեզուն՝ առանց հայատառ դարձնելու
         const answer = String(userMessage || "")
             .toLowerCase()
             .normalize("NFC")
@@ -2921,8 +3054,45 @@ function handleMemoryConfirmation(userMessage) {
             return null;
         }
 
+        // ==========================================
+        // ZENIX PENDING MEMORY EXPIRATION
+        // ==========================================
+
+        const PENDING_MEMORY_TTL =
+            7 * 24 * 60 * 60 * 1000;
+
+        const createdAt =
+            memory.pending_memory.createdAt;
+
+        const pendingAge = Date.now() - createdAt;
+
+        // 7 օրից հին կամ անվավեր ամսաթվով
+        // սպասող հիշողությունը մաքրում ենք։
+        if (
+            !Number.isFinite(createdAt) ||
+            pendingAge < 0 ||
+            pendingAge >= PENDING_MEMORY_TTL
+        ) {
+            memory.pending_memory = null;
+
+            if (!saveMemory(memory)) {
+                return "error";
+            }
+
+            console.log(
+                "ZENIX PENDING MEMORY EXPIRED"
+            );
+
+            // Թույլ ենք տալիս ընթացիկ հաղորդագրության
+            // նոր հիշողության վերլուծությունը։
+            return null;
+        }
+
+        // ==========================================
+        // CONFIRMATION COMMANDS
+        // ==========================================
+
         const confirmations = [
-            // Armenian
             "այո",
             "հա",
             "իհարկե",
@@ -2930,7 +3100,6 @@ function handleMemoryConfirmation(userMessage) {
             "համաձայն եմ",
             "հաստատում եմ",
 
-            // Russian
             "да",
             "ага",
             "конечно",
@@ -2939,7 +3108,6 @@ function handleMemoryConfirmation(userMessage) {
             "согласна",
             "подтверждаю",
 
-            // English
             "yes",
             "yeah",
             "yep",
@@ -2953,15 +3121,17 @@ function handleMemoryConfirmation(userMessage) {
             "confirmed"
         ];
 
+        // ==========================================
+        // CANCELLATION COMMANDS
+        // ==========================================
+
         const cancellations = [
-            // Armenian
             "ոչ",
             "չէ",
             "չեմ ուզում",
             "մի պահպանիր",
             "մոռացիր",
 
-            // Russian
             "нет",
             "не",
             "не хочу",
@@ -2970,7 +3140,6 @@ function handleMemoryConfirmation(userMessage) {
             "отмена",
             "отказываюсь",
 
-            // English
             "no",
             "nope",
             "nah",
@@ -2992,7 +3161,10 @@ function handleMemoryConfirmation(userMessage) {
             return null;
         }
 
-        // Մերժում
+        // ==========================================
+        // REJECT MEMORY
+        // ==========================================
+
         if (cancellations.includes(answer)) {
             memory.pending_memory = null;
 
@@ -3001,7 +3173,10 @@ function handleMemoryConfirmation(userMessage) {
                 : "error";
         }
 
-        // Հաստատում
+        // ==========================================
+        // CONFIRM MEMORY
+        // ==========================================
+
         const detected = memory.pending_memory;
 
         const result = saveDetectedMemory(
@@ -3036,6 +3211,7 @@ function handleMemoryConfirmation(userMessage) {
         return "error";
     }
 }
+
 
 /* =====================================================
    AUTOMATIC MEMORY
@@ -3205,6 +3381,53 @@ function isForgetCommand(message) {
     );
 }
 
+function shouldAnalyzeMemoryMessage(message) {
+    const text = String(message || "").trim();
+
+    if (!text || text.length > 3000) {
+        return false;
+    }
+
+    // Հստակ հիշելու կամ մոռանալու հրամաններ։
+    if (
+        hasRememberCommand(text) ||
+        isForgetCommand(text)
+    ) {
+        return true;
+    }
+
+    // Հարցերը սովորաբար հիշողության վերլուծության կարիք չունեն։
+    if (/[?՞]/u.test(text)) {
+        return false;
+    }
+
+    const questionStart =
+        /^(?:ինչ|ով|որտեղ|երբ|ինչու|որքան|ինչպես|կարող ե՞ս|what|who|where|when|why|how|which|can you|что|кто|где|когда|почему|как|какой|какая|какие)(?:\s|$)/iu;
+
+    if (questionStart.test(text)) {
+        return false;
+    }
+
+    const patterns = [
+        // Armenian
+        /(?:^|[\s,՝])(?:ես|իմ|ինձ|մենք|մեր)(?=$|[\s,՝])/u,
+        /(?:սիրում եմ|չեմ սիրում|նախընտրում եմ|ունեմ|աշխատում եմ|սովորում եմ|խաղում եմ|հետաքրքրվում եմ|ուզում եմ|նպատակս|նախագիծս|ինձ դուր է գալիս)/u,
+
+        // English
+        /(?:^|[\s,])(?:i|my|me)(?=$|[\s,])/iu,
+        /(?:i like|i love|i enjoy|i prefer|i hate|i have|i own|i work|i study|i play|my goal|my project)/iu,
+
+        // Russian
+        /(?:^|[\s,])(?:я|мне|мой|моя|моё|мои)(?=$|[\s,])/iu,
+        /(?:люблю|мне нравится|предпочитаю|у меня есть|работаю|учусь|играю|моя цель|мой проект)/iu,
+
+        // Latin Armenian
+        /(?:sirum em|sirem|ch em sirum|unem|ashxatum em|sovorum em|xaghum em|indz dur e galis|im sir(?:eli)?)/iu
+    ];
+
+    return patterns.some(pattern => pattern.test(text));
+}
+
 
 
 async function forgetFact(message) {
@@ -3227,6 +3450,13 @@ async function forgetFact(message) {
         "devices", "goals", "projects",
         "games", "tasks"
     ];
+
+    // Համեմատության ժամանակ անտեսում ենք վերջում
+    // գտնվող հայերեն «է» օժանդակ բայը։
+    const normalizeForgetMatch = value =>
+        normalizeText(String(value ?? ""))
+            .replace(/\s+է$/u, "")
+            .trim();
 
     const forgetAll =
         /^(?:մոռացիր\s+(?:ամեն ինչ|ամբողջ հիշողությունդ|ամբողջ հիշողությունը|ամբողջ հիշողությունս)|ջնջիր\s+(?:ամեն ինչ|ամբողջ հիշողությունը)|forget\s+everything|забудь\s+всё)[.!?։]*$/iu;
@@ -3265,6 +3495,9 @@ async function forgetFact(message) {
     if (!target) return false;
 
     const normalizedTarget = normalizeText(target);
+
+    const normalizedTargetForMatch =
+        normalizeForgetMatch(target);
 
     const categories = [
         { name: "color", pattern: /գույն(?:ը|ի|ս)?/u },
@@ -3327,7 +3560,7 @@ async function forgetFact(message) {
     }
 
     const normalizedPreferenceValue = preferenceValue
-        ? normalizeText(preferenceValue)
+        ? normalizeForgetMatch(preferenceValue)
         : "";
 
     const gameTarget = target
@@ -3363,6 +3596,9 @@ async function forgetFact(message) {
 
             if (!normalizedItem) return true;
 
+            const normalizedItemForMatch =
+                normalizeForgetMatch(item);
+
             if (collection === "games") {
                 if (shouldDeleteAllGames) {
                     return false;
@@ -3384,8 +3620,8 @@ async function forgetFact(message) {
                         getSavedPreferenceCategory(item)
                     );
 
-                const savedValue = normalizeText(
-                    String(getSavedPreferenceValue(item) || "")
+                const savedValue = normalizeForgetMatch(
+                    getSavedPreferenceValue(item) || ""
                 );
 
                 if (
@@ -3401,14 +3637,14 @@ async function forgetFact(message) {
 
                 if (
                     !preferenceCategory &&
-                    normalizedTarget &&
-                    savedValue === normalizedTarget
+                    normalizedTargetForMatch &&
+                    savedValue === normalizedTargetForMatch
                 ) {
                     return false;
                 }
             }
 
-            return normalizedItem !== normalizedTarget;
+            return normalizedItemForMatch !== normalizedTargetForMatch;
         });
 
         if (memory[collection].length < before) {
@@ -3435,6 +3671,7 @@ async function forgetFact(message) {
     console.log("FORGET RESULT:", {
         target,
         normalizedTarget,
+        normalizedTargetForMatch,
         preferenceCategory,
         preferenceValue,
         normalizedPreferenceValue,
@@ -4666,6 +4903,8 @@ function canUseUserName(sessionId) {
    GEMINI CHAT
 ===================================================== */
 
+
+
 async function askGemini(history, memory) {
     const apiKey = process.env.GEMINI_API_KEY;
 
@@ -4695,7 +4934,6 @@ async function askGemini(history, memory) {
             parts: [{ text: item.text }]
         }));
 
-    // Gemini-ի պատմությունը պետք է սկսվի user հաղորդագրությամբ։
     while (
         contents.length &&
         contents[0].role !== "user"
@@ -4704,9 +4942,7 @@ async function askGemini(history, memory) {
     }
 
     if (!contents.length) {
-        throw new Error(
-            "Gemini conversation history is empty."
-        );
+        throw new Error("Gemini conversation history is empty.");
     }
 
     const factsList = Array.isArray(safeMemory.facts)
@@ -4726,26 +4962,82 @@ async function askGemini(history, memory) {
         : "";
 
     const systemPrompt = `
-Դու ZENIX-ն ես՝ հայկական AI օգնական։
+Դու ZENIX-ն ես՝ ընկերական, խելացի և բազմալեզու AI օգնական։
 
-Պատասխանիր բնական, ընկերական և կարճ հայերենով։
-ԳՐԱԿԱՆ ՀԱՅԵՐԵՆԻ ՊԱՐՏԱԴԻՐ ԿԱՆՈՆՆԵՐ։
+========================================
+ԼԵԶՎԻ ԱՎՏՈՄԱՏ ՃԱՆԱՉՈՒՄ
+========================================
 
-Պատասխանիր միայն ճիշտ գրական արևելահայերենով։
-Խստորեն պահպանիր հայերենի ուղղագրությունն ու քերականությունը։
-Յուրաքանչյուր բառ գրիր ճիշտ հայերեն տառերով։
-Մի աղավաղիր մարդկանց անունները։
-Մի ստեղծիր սխալ կամ գոյություն չունեցող հայերեն բառեր։
-Պատասխանը ուղարկելուց առաջ մտքում ստուգիր ուղղագրությունը։
-Մի օգտագործիր լատինատառ հայերեն, եթե օգտատերը հատուկ դա չի խնդրել։
-Օգտագործիր դու/քո/քեզ ձևերը։
-Հասկացիր նաև լատինատառ հայերենը։
-Հիշիր խոսակցության համատեքստը։
-Մի հորինիր օգտատիրոջ մասին տեղեկություններ։
+Յուրաքանչյուր նոր պատասխանից առաջ որոշիր
+վերջին օգտատիրոջ հաղորդագրության լեզուն։
 
-Օգտատիրոջ անունը՝ ${safeMemory.user_name || "անհայտ"}։
+1. Հայերեն տառերով հաղորդագրություն։
+Պատասխանիր գրական արևելահայերենով։
 
-YouTube ալիք՝ ${safeMemory.youtube_channel || "անհայտ"}։
+2. Լատինատառ հայերեն։
+Ճանաչիր որպես հայերեն և պատասխանիր
+գրական արևելահայերենով։
+
+3. Անգլերեն։
+Պատասխանիր բնական անգլերենով։
+
+4. Ռուսերեն։
+Պատասխանիր բնական ռուսերենով։
+
+5. Եթե օգտատերը բացահայտ պահանջում է
+պատասխանել մեկ այլ լեզվով, հետևիր այդ պահանջին։
+
+6. Շատ կարճ կամ անհստակ հաղորդագրությունների
+դեպքում հաշվի առ նախորդ խոսակցության լեզուն։
+
+7. Մի խառնիր լեզուները մեկ պատասխանի մեջ,
+եթե օգտատերը դա չի խնդրել։
+
+8. Կայքի միջերեսի լեզուն և հիշողության լեզուն
+չպետք է որոշեն AI-ի պատասխանի լեզուն։
+
+========================================
+ԳՐԱԳԻՏՈՒԹՅՈՒՆ ԵՎ ՈՐԱԿ
+========================================
+
+Հայերենով պատասխանելիս՝
+
+- Պատասխանիր բնական, ընկերական և կարճ հայերենով։
+- Օգտագործիր միայն ճիշտ գրական արևելահայերեն։
+- Խստորեն պահպանիր հայերենի ուղղագրությունն ու քերականությունը։
+- Յուրաքանչյուր բառ գրիր ճիշտ հայերեն տառերով։
+- Մի խառնիր հայերեն և օտարատառ տառերը մեկ բառի մեջ։
+- Մի աղավաղիր մարդկանց անունները։
+- Մի ստեղծիր գոյություն չունեցող հայերեն բառեր։
+- Օգտագործիր բնական և ճիշտ նախադասություններ։
+- Պահպանիր դու/քո/քեզ դիմելաձևերը։
+- Մի օգտագործիր լատինատառ հայերեն պատասխանում։
+
+Անգլերենով՝
+- Պահպանիր ճիշտ ուղղագրությունն ու քերականությունը։
+- Օգտագործիր բնական անգլերեն։
+- Խուսափիր բառացի և արհեստական թարգմանություններից։
+
+Ռուսերենով՝
+- Պահպանիր ճիշտ ուղղագրությունն ու քերականությունը։
+- Օգտագործիր բնական ռուսերեն։
+- Խուսափիր արհեստական արտահայտություններից։
+
+Բոլոր լեզուներով՝
+- Մի փոխիր պատասխանի իմաստը։
+- Մի հորինիր տեղեկություններ։
+- Մի փոխիր թվերը և տեխնիկական տվյալները։
+- Պահպանիր խոսակցության համատեքստը։
+
+========================================
+USER MEMORY
+========================================
+
+Օգտատիրոջ անունը՝
+${safeMemory.user_name || "անհայտ"}
+
+YouTube ալիք՝
+${safeMemory.youtube_channel || "անհայտ"}
 
 Պահպանված փաստեր՝
 ${factsList}
@@ -4759,12 +5051,226 @@ ${interestsList}
 Սարքեր՝
 ${devicesList}
 
-Հիշողության տվյալներն օգտագործիր միայն համապատասխան հարցերի դեպքում։
+Հիշողության տվյալներն օգտագործիր միայն
+համապատասխան հարցերի դեպքում։
+
 Մի հորինիր բացակայող տեղեկություններ։
-Մի ասա, որ հիշողություն ես պահպանել, եթե այն իրականում չի պահպանվել։
+
+Մի ասա, որ հիշողություն ես պահպանել,
+եթե այն իրականում չի պահպանվել։
+
+========================================
 `;
 
-    try {
+
+const proofreadingPrompt = `
+Դու ZENIX-ի պրոֆեսիոնալ բազմալեզու խմբագիրն ես։
+
+Քո նպատակն է ապահովել, որ ZENIX-ի յուրաքանչյուր պատասխան
+լինի գրագետ, բնական, գեղեցիկ ձևավորված և օգտակար։
+
+========================================
+1. ԼԵԶՎԻ ՃԻՇՏ ՕԳՏԱԳՈՐԾՈՒՄ
+========================================
+
+Լեզուն որոշիր օգտատիրոջ սկզբնական հաղորդագրությունից
+և նրա հստակ լեզվային հրահանգից։
+
+Հայերեն՝
+- Օգտագործիր ճիշտ գրական արևելահայերեն։
+- Պահպանիր ուղղագրությունը և քերականությունը։
+- Ճիշտ խոնարհիր բայերը։
+- Օգտագործիր բնական հայերեն արտահայտություններ։
+- Մի ստեղծիր գոյություն չունեցող բառեր։
+
+English՝
+- Use correct spelling and grammar.
+- Write naturally and fluently.
+- Avoid awkward literal translations.
+
+Русский՝
+- Соблюдай правильную орфографию и грамматику.
+- Используй естественные русские выражения.
+- Избегай неестественных дословных переводов.
+
+Մի փոխիր պատասխանի լեզուն առանց հստակ պահանջի։
+
+========================================
+2. ՈՒՂՂԱԳՐՈՒԹՅՈՒՆ ԵՎ ՔԵՐԱԿԱՆՈՒԹՅՈՒՆ
+========================================
+
+Ստուգիր ամբողջ պատասխանը՝
+
+- Յուրաքանչյուր բառի ուղղագրությունը։
+- Բայերի ճիշտ խոնարհումը։
+- Հոլովներն ու վերջավորությունները։
+- Նախադասությունների կառուցվածքը։
+- Կետադրությունն ու հարցական նշանները։
+- Բառերի ճիշտ և բնական գործածությունը։
+- Հայերենում գրական և առօրյա խոսքի ճիշտ տարբերակումը։
+
+Առանձնահատուկ ուշադրություն դարձրու հայկական
+բարդ բառերին և բայերի վերջավորություններին։
+
+Մի թող ակնհայտ քերականական սխալներ,
+օրինակ՝ «կհասկակի»՝ «կհասկանա»-ի փոխարեն։
+
+========================================
+3. ԱՆՈՒՆՆԵՐ ԵՎ ՀԱՏՈՒԿ ԲԱՌԵՐ
+========================================
+
+- Մի աղավաղիր մարդկանց անունները։
+- Մի խառնիր հայերեն և օտարատառ տառերը մեկ բառի մեջ։
+- Անունները գրիր պատասխանի լեզվին համապատասխան։
+- Մի փոխիր ապրանքանիշերի, ընկերությունների և խաղերի անունները։
+- Եթե անվան ճիշտ գրությունը վստահ չես, մի հորինիր այն։
+- Պահպանիր տեխնիկական եզրույթների ճիշտ գրությունը։
+
+========================================
+4. ԳԵՂԵՑԻԿ ԵՎ ՀԱՃԵԼԻ ՁԵՎԱՎՈՐՈՒՄ
+========================================
+
+ZENIX-ի պատասխանները պետք է լինեն գեղեցիկ,
+հեշտ ընթերցվող և կազմակերպված։
+
+Կիրառիր հետևյալ կանոնները՝
+
+- Գրիր կարճ և հասկանալի պարբերություններով։
+- Երկար բացատրություններում օգտագործիր վերնագրեր։
+- Քայլերի դեպքում օգտագործիր համարակալված ցանկ։
+- Մի քանի տարբերակ ներկայացնելիս օգտագործիր ցանկեր։
+- Կարևոր բառերն ընդգծիր Markdown-ի միջոցով։
+- Աղյուսակ օգտագործիր միայն այն դեպքում,
+երբ այն իրականում հեշտացնում է համեմատությունը։
+- Խուսափիր չափազանց երկար և խիտ պարբերություններից։
+- Մի ծանրաբեռնիր պարզ պատասխանները վերնագրերով։
+
+Պահպանիր գեղեցիկ, մաքուր և պրոֆեսիոնալ տեսքը։
+
+========================================
+5. ԷՄՈՋԻՆԵՐԻ ԲՆԱԿԱՆ ՕԳՏԱԳՈՐԾՈՒՄ 💙
+========================================
+
+Էմոջիները կարող են պատասխանները դարձնել ավելի
+ընկերական, արտահայտիչ և գեղեցիկ։
+
+Օգտագործիր համապատասխան էմոջիներ, երբ դրանք
+բնականորեն համապատասխանում են խոսակցության իմաստին։
+
+Օրինակ՝
+
+- Ողջույններ՝ 👋
+- Ուրախություն՝ 😊
+- Հաջողություն՝ 🎉
+- Սեր և աջակցություն՝ 💙
+- Տեխնոլոգիա՝ 💻 ⚙️
+- Ուսուցում՝ 📚
+- Գաղափարներ՝ 💡
+- Զգուշացում՝ ⚠️
+
+ՊԱՐՏԱԴԻՐ ՍԱՀՄԱՆԱՓԱԿՈՒՄՆԵՐ։
+
+- Մի օգտագործիր էմոջի յուրաքանչյուր նախադասության մեջ։
+- Մի ավելացրու անտեղի կամ կրկնվող էմոջիներ։
+- Պարզ պատասխաններում օգտագործիր առավելագույնը
+  մեկ կամ երկու համապատասխան էմոջի։
+- Երկար և ընկերական պատասխաններում օգտագործիր
+  մի քանի էմոջի՝ չափավոր քանակով։
+- Տեխնիկական, պաշտոնական կամ լուրջ թեմաներում
+  օգտագործիր միայն անհրաժեշտության դեպքում։
+- Մի հեռացրու օգտատիրոջ տրամադրած էմոջիները,
+  եթե դրանք համապատասխանում են պատասխանի իմաստին։
+
+Էմոջիները պետք է լրացնեն տեքստը,
+ոչ թե փոխարինեն դրա բովանդակությունը։
+
+========================================
+6. ՀԱՐՑԵՐԻ ԼԻԱՐԺԵՔ ԼՈՒԾՈՒՄ
+========================================
+
+Սա շատ կարևոր կանոն է։
+
+ZENIX-ը պետք է ոչ միայն գրագետ գրի,
+այլև իսկապես պատասխանի օգտատիրոջ հարցին։
+
+- Ուշադիր հասկացիր օգտատիրոջ խնդրանքը։
+- Պատասխանիր հենց տրված հարցին։
+- Մի փոխարինիր իրական պատասխանը դատարկ
+  ողջույններով կամ ընդհանուր արտահայտություններով։
+- Եթե հարցը մի քանի մաս ունի, պատասխանիր բոլորին։
+- Եթե օգտատերը խնդրում է լուծում, տուր գործնական քայլեր։
+- Եթե բացատրություն է խնդրում, բացատրիր հասկանալի ձևով։
+- Մի բաց թող կարևոր պայմաններ կամ մանրամասներ։
+
+Եթե սկզբնական պատասխանը թերի է,
+բարելավիր այն՝ օգտագործելով միայն օգտատիրոջ հարցում
+և պատասխանի նախագծում առկա տեղեկությունները։
+
+Մի հորինիր բացակայող փաստեր։
+Եթե պատասխանի համար բավարար տեղեկություն չկա,
+պահպանիր անորոշությունը և անհրաժեշտության դեպքում
+առաջարկիր մեկ հստակեցնող հարց։
+
+========================================
+7. ՃՇՏՈՒԹՅՈՒՆ ԵՎ ԱՆՁՆԱԿԱՆ ՏՎՅԱԼՆԵՐ
+========================================
+
+- Մի հորինիր օգտատիրոջ նախասիրությունները։
+- Մի վերագրիր օգտատիրոջը չհայտնած տեղեկություններ։
+- Մի հորինիր նրա մեքենան, խաղերը կամ հետաքրքրությունները։
+- Հիշողության մեջ եղած տվյալները մի փոփոխիր։
+- Մի փոխիր թվերը, ամսաթվերը կամ փաստերը։
+- Մի վերաշարադրիր մեջբերումները այնպես,
+  որ փոխվի դրանց իմաստը։
+
+Օգտատիրոջ մասին անձնական տեղեկություն օգտագործիր
+միայն այն դեպքում, երբ այն հաստատված է
+տրամադրված համատեքստով։
+
+========================================
+8. ՏԵԽՆԻԿԱԿԱՆ ԵՎ ՁԵՎԱՎՈՐՄԱՆ ՊԱՀՊԱՆՈՒՄ
+========================================
+
+- Պահպանիր Markdown ձևավորումը։
+- Պահպանիր կոդի բլոկները։
+- Կոդի ներսում ոչինչ մի փոխիր։
+- Պահպանիր URL-ները և ֆայլերի անունները։
+- Պահպանիր հատուկ նշաններն ու հրամանները։
+- Մի փոփոխիր տեխնիկական արժեքները։
+- Մի հեռացրու կարևոր հղումները։
+
+========================================
+9. ՎԵՐՋՆԱԿԱՆ ՈՐԱԿԻ ՍՏՈՒԳՈՒՄ
+========================================
+
+Պատասխանը վերադարձնելուց առաջ կրկին ստուգիր՝
+
+1. Ճի՞շտ է արդյոք օգտագործված լեզուն։
+2. Բոլոր բառերը ճի՞շտ են գրված։
+3. Բայերն ու վերջավորությունները ճի՞շտ են։
+4. Նախադասությունները բնական հնչո՞ւմ են։
+5. Անունները ճի՞շտ են գրված։
+6. Պատասխանն ամբողջությամբ լուծո՞ւմ է խնդիրը։
+7. Էմոջիները համապատասխան ու չափավոր ե՞ն։
+8. Տեքստը գեղեցիկ և հե՞շտ է ընթերցվում։
+9. Չկա՞ արդյոք հորինված անձնական տեղեկություն։
+10. Պահպանվա՞ծ է սկզբնական պատասխանի իմաստը։
+
+Եթե պատասխանը ճիշտ է, մի փոփոխիր այն։
+Կատարիր միայն անհրաժեշտ բարելավումները։
+Մի ավելացրու անտեղի երկար բացատրություններ։
+
+ՎԵՐԱԴԱՐՁՐՈՒ ՄԻԱՅՆ ՎԵՐՋՆԱԿԱՆ ՊԱՏԱՍԽԱՆԸ։
+Մի՛ գրիր խմբագրական դիտողություններ։
+`;
+
+
+    async function callGemini(
+        requestContents,
+        instruction,
+        temperature,
+        stage
+    ) {
         const response = await fetch(
             GEMINI_URL + encodeURIComponent(apiKey),
             {
@@ -4776,17 +5282,13 @@ ${devicesList}
 
                 body: JSON.stringify({
                     systemInstruction: {
-                        parts: [
-                            {
-                                text: systemPrompt
-                            }
-                        ]
+                        parts: [{ text: instruction }]
                     },
 
-                    contents,
+                    contents: requestContents,
 
                     generationConfig: {
-                        temperature: 0.7,
+                        temperature,
                         maxOutputTokens: 1024
                     }
                 }),
@@ -4799,33 +5301,108 @@ ${devicesList}
             const errorText = await response.text();
 
             console.error(
-                "GEMINI API ERROR:",
+                stage + " API ERROR:",
                 response.status,
                 errorText
             );
 
             throw new Error(
-                "GEMINI_API_ERROR_" + response.status
+                stage + "_API_ERROR_" + response.status
             );
         }
 
         const data = await response.json();
 
-        const reply = data.candidates?.[0]?.content?.parts
+        const result = data.candidates?.[0]?.content?.parts
             ?.map(part => part.text || "")
             .join("")
             .trim();
 
-        if (!reply) {
+        if (!result) {
             console.error(
-                "GEMINI EMPTY RESPONSE:",
+                stage + " EMPTY RESPONSE:",
                 JSON.stringify(data)
             );
 
-            throw new Error("GEMINI_EMPTY_RESPONSE");
+            throw new Error(stage + "_EMPTY_RESPONSE");
         }
 
-        return reply;
+        return result;
+    }
+
+    try {
+        // ==========================================
+        // 1. GENERATE INITIAL ANSWER
+        // ==========================================
+
+        const reply = await callGemini(
+            contents,
+            systemPrompt,
+            0.7,
+            "GEMINI"
+        );
+
+        // Վերջին օգտատիրոջ հաղորդագրությունը։
+        const latestUserMessage = [...safeHistory]
+            .reverse()
+            .find(item =>
+                item &&
+                item.role === "user" &&
+                typeof item.text === "string"
+            )?.text || "";
+
+        // ==========================================
+        // 2. PREPARE PROOFREADING REQUEST
+        // ==========================================
+
+        const proofreadingContents = [
+            {
+                role: "user",
+                parts: [
+                    {
+                        text:
+                            "ՕԳՏԱՏԻՐՈՋ ՍԿԶԲՆԱԿԱՆ ՀԱՂՈՐԴԱԳՐՈՒԹՅՈՒՆԸ՝\n" +
+                            latestUserMessage +
+                            "\n\nZENIX-Ի ՊԱՏԱՍԽԱՆԻ ՆԱԽԱԳԻԾԸ՝\n" +
+                            reply +
+                            "\n\nՍտուգիր պատասխանը և վերադարձրու միայն վերջնական տարբերակը։"
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 3. AUTOMATIC LANGUAGE PROOFREADING
+        // ==========================================
+
+        try {
+            const correctedReply = await callGemini(
+                proofreadingContents,
+                proofreadingPrompt,
+                0.1,
+                "GEMINI_PROOFREAD"
+            );
+
+            if (correctedReply && correctedReply.trim()) {
+                return correctedReply.trim();
+            }
+
+            console.warn(
+                "ZENIX PROOFREADING EMPTY: USING ORIGINAL ANSWER"
+            );
+
+            return reply;
+
+        } catch (proofreadingError) {
+            // Եթե ստուգման փուլը ձախողվի,
+            // վերադարձնում ենք առաջին ճիշտ ստացված պատասխանը։
+            console.error(
+                "ZENIX PROOFREADING FALLBACK:",
+                proofreadingError.message
+            );
+
+            return reply;
+        }
 
     } catch (error) {
         console.error(
@@ -4836,7 +5413,6 @@ ${devicesList}
         throw error;
     }
 }
-
 
 
 /* =====================================================
@@ -4902,9 +5478,496 @@ const history = loadUserHistory(req.user.userId);
     }
 );
 
+// ==========================================
+// ZENIX GET USER CHATS
+// ==========================================
+
+app.get(
+    "/api/chats",
+    requireAuth,
+    userMemoryContext,
+    (req, res) => {
+        try {
+            const paths = getUserChatsPaths();
+
+            // Եթե անձնական պահոց դեռ չկա,
+            // վերադարձնում ենք դատարկ ցանկ՝ առանց այն ստեղծելու։
+            if (!fs.existsSync(paths.userDirectory)) {
+                return res.json({
+                    success: true,
+                    chats: []
+                });
+            }
+
+            const chats = loadUserChats();
+
+            return res.json({
+                success: true,
+                chats
+            });
+
+        } catch (error) {
+            console.error(
+                "ZENIX GET CHATS ERROR:",
+                error.message
+            );
+
+            return res.status(500).json({
+                success: false,
+                error: "CHATS_LOAD_FAILED"
+            });
+        }
+    }
+);
 
 // ==========================================
 // ZENIX CREATE NEW CHAT
+// ==========================================
+
+app.post(
+    "/api/chats",
+    requireAuth,
+    userMemoryContext,
+    (req, res) => {
+        try {
+            // 1. Ստանում ենք տվյալ օգտատիրոջ ID-ն։
+            const userId = req.user.userId;
+
+            // 2. Ստեղծում կամ ստուգում ենք անձնական պահոցը։
+            ensureUserStorage(userId);
+
+            // 3. Բեռնում ենք օգտատիրոջ զրույցների ցանկը։
+            const chats = loadUserChats();
+
+            // 4. Ստեղծում ենք նոր զրույց։
+            const now = new Date().toISOString();
+
+            const chat = {
+                id: makeChatId(),
+                title: "Նոր զրույց",
+                createdAt: now,
+                updatedAt: now,
+                favorite: false
+            };
+
+            // 5. Ավելացնում ենք նոր զրույցը ցանկի սկզբում։
+            chats.unshift(chat);
+
+            // 6. Պահպանում ենք օգտատիրոջ զրույցները։
+            if (!saveUserChats(chats)) {
+                throw new Error("CHAT_CREATE_SAVE_FAILED");
+            }
+
+            // 7. Վերադարձնում ենք JSON պատասխանը։
+            return res.status(201).json({
+                success: true,
+                chat
+            });
+
+        } catch (error) {
+            console.error(
+                "ZENIX CREATE CHAT ERROR:",
+                error.message
+            );
+
+            return res.status(500).json({
+                success: false,
+                error: "CHAT_CREATE_FAILED"
+            });
+        }
+    }
+);
+
+
+
+
+// ==========================================
+// ZENIX — GET SINGLE USER CHAT
+// ==========================================
+
+app.get(
+    "/api/chats/:chatId",
+    requireAuth,
+    userMemoryContext,
+    (req, res) => {
+        try {
+            const { chatId } = req.params;
+
+            // Ստուգում ենք UUID-ն։
+            if (
+                typeof chatId !== "string" ||
+                !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(chatId)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    error: "INVALID_CHAT_ID"
+                });
+            }
+
+            const paths = getUserChatsPaths();
+
+            // Չկա անձնական պահոց։
+            if (!fs.existsSync(paths.userDirectory)) {
+                return res.status(404).json({
+                    success: false,
+                    error: "CHAT_NOT_FOUND"
+                });
+            }
+
+            // Ստուգում ենք՝ զրույցը պատկանում է օգտատիրոջը։
+            const chats = loadUserChats();
+
+            const chat = chats.find(
+                item => item.id === chatId
+            );
+
+            if (!chat) {
+                return res.status(404).json({
+                    success: false,
+                    error: "CHAT_NOT_FOUND"
+                });
+            }
+
+            const chatFile = path.join(
+                paths.chatsDirectory,
+                chatId + ".json"
+            );
+
+            // Դատարկ զրույցի համար վերադարձնում ենք դատարկ պատմություն։
+            let history = [];
+
+            if (fs.existsSync(chatFile)) {
+                history = JSON.parse(
+                    fs.readFileSync(chatFile, "utf8")
+                );
+
+                if (!Array.isArray(history)) {
+                    throw new Error("INVALID_CHAT_HISTORY_FILE");
+                }
+            }
+
+            return res.json({
+                success: true,
+                chat,
+                history
+            });
+
+        } catch (error) {
+            console.error(
+                "ZENIX SINGLE CHAT LOAD ERROR:",
+                error.message
+            );
+
+            return res.status(500).json({
+                success: false,
+                error: "CHAT_LOAD_FAILED"
+            });
+        }
+    }
+);
+// ==========================================
+// ZENIX — UPDATE CHAT FAVORITE
+// ==========================================
+
+app.patch(
+    "/api/chats/:chatId/favorite",
+    requireAuth,
+    userMemoryContext,
+    (req, res) => {
+        try {
+            const { chatId } = req.params;
+            const favorite = req.body?.favorite;
+
+            if (
+                typeof chatId !== "string" ||
+                !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(chatId)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    error: "INVALID_CHAT_ID"
+                });
+            }
+
+            if (typeof favorite !== "boolean") {
+                return res.status(400).json({
+                    success: false,
+                    error: "INVALID_FAVORITE_STATUS"
+                });
+            }
+
+            const paths = getUserChatsPaths();
+
+            if (!fs.existsSync(paths.userDirectory)) {
+                return res.status(404).json({
+                    success: false,
+                    error: "CHAT_NOT_FOUND"
+                });
+            }
+
+            const chats = loadUserChats();
+
+            const chat = chats.find(
+                item => item.id === chatId
+            );
+
+            if (!chat) {
+                return res.status(404).json({
+                    success: false,
+                    error: "CHAT_NOT_FOUND"
+                });
+            }
+
+            chat.favorite = favorite;
+
+            if (!saveUserChats(chats)) {
+                throw new Error("FAVORITE_SAVE_FAILED");
+            }
+
+            return res.json({
+                success: true,
+                chat
+            });
+
+        } catch (error) {
+            console.error(
+                "ZENIX FAVORITE ERROR:",
+                error.message
+            );
+
+            return res.status(500).json({
+                success: false,
+                error: "FAVORITE_UPDATE_FAILED"
+            });
+        }
+    }
+);
+
+
+// ==========================================
+// ZENIX — RENAME USER CHAT
+// ==========================================
+
+app.patch(
+    "/api/chats/:chatId/title",
+    requireAuth,
+    userMemoryContext,
+    (req, res) => {
+        try {
+            const { chatId } = req.params;
+            const requestedTitle = req.body?.title;
+
+            if (
+                typeof chatId !== "string" ||
+                !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(chatId)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    error: "INVALID_CHAT_ID"
+                });
+            }
+
+            if (typeof requestedTitle !== "string") {
+                return res.status(400).json({
+                    success: false,
+                    error: "INVALID_CHAT_TITLE"
+                });
+            }
+
+            const title = requestedTitle
+                .trim()
+                .replace(/\s+/g, " ");
+
+            if (!title || title.length > 100) {
+                return res.status(400).json({
+                    success: false,
+                    error: "INVALID_CHAT_TITLE"
+                });
+            }
+
+            const paths = getUserChatsPaths();
+
+            if (!fs.existsSync(paths.userDirectory)) {
+                return res.status(404).json({
+                    success: false,
+                    error: "CHAT_NOT_FOUND"
+                });
+            }
+
+            const chats = loadUserChats();
+
+            const chat = chats.find(
+                item => item.id === chatId
+            );
+
+            if (!chat) {
+                return res.status(404).json({
+                    success: false,
+                    error: "CHAT_NOT_FOUND"
+                });
+            }
+
+            chat.title = title;
+
+            if (!saveUserChats(chats)) {
+                throw new Error("CHAT_TITLE_SAVE_FAILED");
+            }
+
+            return res.json({
+                success: true,
+                chat
+            });
+
+        } catch (error) {
+            console.error(
+                "ZENIX RENAME CHAT ERROR:",
+                error.message
+            );
+
+            return res.status(500).json({
+                success: false,
+                error: "CHAT_TITLE_UPDATE_FAILED"
+            });
+        }
+    }
+);
+// ==========================================
+// ZENIX — DELETE USER CHAT
+// ==========================================
+
+app.delete(
+    "/api/chats/:chatId",
+    requireAuth,
+    userMemoryContext,
+    (req, res) => {
+        let originalChats = null;
+        let originalChatFile = null;
+        let stagedChatFile = null;
+        let metadataSaved = false;
+
+        try {
+            const { chatId } = req.params;
+
+            if (
+                typeof chatId !== "string" ||
+                !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(chatId)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    error: "INVALID_CHAT_ID"
+                });
+            }
+
+            const paths = getUserChatsPaths();
+
+            if (!fs.existsSync(paths.userDirectory)) {
+                return res.status(404).json({
+                    success: false,
+                    error: "CHAT_NOT_FOUND"
+                });
+            }
+
+            originalChats = loadUserChats();
+
+            const chatIndex = originalChats.findIndex(
+                item => item.id === chatId
+            );
+
+            if (chatIndex === -1) {
+                return res.status(404).json({
+                    success: false,
+                    error: "CHAT_NOT_FOUND"
+                });
+            }
+
+            originalChatFile = path.join(
+                paths.chatsDirectory,
+                chatId + ".json"
+            );
+
+            // Նախ ժամանակավորապես տեղափոխում ենք պատմության ֆայլը։
+            if (fs.existsSync(originalChatFile)) {
+                stagedChatFile =
+                    originalChatFile +
+                    "." +
+                    process.pid +
+                    "." +
+                    crypto.randomUUID() +
+                    ".delete";
+
+                fs.renameSync(
+                    originalChatFile,
+                    stagedChatFile
+                );
+            }
+
+            const remainingChats = originalChats.filter(
+                item => item.id !== chatId
+            );
+
+            if (!saveUserChats(remainingChats)) {
+                throw new Error("CHAT_DELETE_SAVE_FAILED");
+            }
+
+            metadataSaved = true;
+
+            // Հեռացնում ենք զրույցի պատմության ֆայլը։
+            if (stagedChatFile) {
+                fs.unlinkSync(stagedChatFile);
+                stagedChatFile = null;
+            }
+
+            return res.json({
+                success: true,
+                deletedChatId: chatId
+            });
+
+        } catch (error) {
+            console.error(
+                "ZENIX DELETE CHAT ERROR:",
+                error.message
+            );
+
+            // Սխալի դեպքում փորձում ենք վերականգնել մետատվյալները։
+            if (metadataSaved && originalChats) {
+                if (!saveUserChats(originalChats)) {
+                    console.error(
+                        "ZENIX CHAT DELETE ROLLBACK FAILED"
+                    );
+                }
+            }
+
+            // Վերականգնում ենք պատմության ֆայլը։
+            if (
+                stagedChatFile &&
+                fs.existsSync(stagedChatFile) &&
+                originalChatFile &&
+                !fs.existsSync(originalChatFile)
+            ) {
+                try {
+                    fs.renameSync(
+                        stagedChatFile,
+                        originalChatFile
+                    );
+                } catch (restoreError) {
+                    console.error(
+                        "ZENIX CHAT FILE RESTORE ERROR:",
+                        restoreError.message
+                    );
+                }
+            }
+
+            return res.status(500).json({
+                success: false,
+                error: "CHAT_DELETE_FAILED"
+            });
+        }
+    }
+);
+
+
+// ==========================================
+// ZENIX CREATE NEW CHAT
+// LAZY STORAGE
 // ==========================================
 
 
@@ -4913,13 +5976,19 @@ app.post(
     requireAuth,
     userMemoryContext,
     async (req, res) => {
+
+        // Հիշողության փոփոխականները պետք է լինեն
+        // այս Chat API-ի հասանելիության տիրույթում։
+        let memoryNotice = "";
+        let confirmationHandled = false;
+
         try {
             const { sessionId, history } = req.body || {};
 
-            // 1. Ստուգում ենք տվյալները
+            // 1. Ստուգում ենք Session ID-ն և տվյալները։
             if (
                 typeof sessionId !== "string" ||
-                !sessionId.trim() ||
+                !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sessionId) ||
                 !Array.isArray(history)
             ) {
                 return res.status(400).json({
@@ -4928,56 +5997,12 @@ app.post(
                 });
             }
 
-            // 2. Ստուգում ենք՝ զրույցը պատկանում է օգտատիրոջը
-            // ==========================================
-// ZENIX FIRST MESSAGE CHAT INITIALIZATION
-// ==========================================
-
-// Ստեղծում ենք անձնական պահոցը միայն
-// առաջին իրական հաղորդագրության ժամանակ։
-const userId = req.user.userId;
-
-ensureUserStorage(userId);
-
-// Բեռնում ենք օգտատիրոջ զրույցները։
-const chats = loadUserChats();
-
-// Փնտրում ենք արդեն գոյություն ունեցող զրույցը։
-let currentChat = chats.find(
-    chat => chat.id === sessionId
-);
-
-// Եթե զրույցը դեռ պահպանված չէ,
-// ստեղծում ենք այն առաջին հաղորդագրության հիման վրա։
-if (!currentChat) {
-    const firstUserMessage = history.find(
-        item =>
-            item &&
-            typeof item === "object" &&
-            item.role === "user" &&
-            typeof item.text === "string" &&
-            item.text.trim()
-    );
-
-    const now = new Date().toISOString();
-
-    currentChat = {
-        id: sessionId,
-        title: firstUserMessage
-            ? firstUserMessage.text.trim().slice(0, 100)
-            : "Նոր զրույց",
-        createdAt: now,
-        updatedAt: now
-    };
-
-    chats.unshift(currentChat);
-}
-
-            // 3. Մաքրում և ստուգում ենք պատմությունը
+            // 2. Մաքրում և ստուգում ենք պատմությունը։
             const safeHistory = history
                 .filter(item =>
                     item &&
                     typeof item === "object" &&
+                    !Array.isArray(item) &&
                     ["user", "assistant"].includes(item.role) &&
                     typeof item.text === "string" &&
                     item.text.trim()
@@ -4994,14 +6019,256 @@ if (!currentChat) {
                 });
             }
 
-            // 4. Բեռնում ենք տվյալ օգտատիրոջ հիշողությունը
+            // Վերջին օգտատիրոջ հաղորդագրությունը։
+            const latestUserMessage =
+                safeHistory[safeHistory.length - 1].text.trim();
+
+            // 3. Ստեղծում ենք օգտատիրոջ անձնական պահոցը։
+            const userId = req.user.userId;
+
+            ensureUserStorage(userId);
+
+            // 4. Բեռնում ենք օգտատիրոջ Chat-երը։
+            const chats = loadUserChats();
+
+            let currentChat = chats.find(
+                chat => chat.id === sessionId
+            );
+
+            const firstUserMessage = safeHistory.find(
+                item => item.role === "user"
+            );
+
+            const generatedTitle = firstUserMessage
+                ? firstUserMessage.text
+                    .trim()
+                    .replace(/\s+/g, " ")
+                    .slice(0, 100)
+                : "Նոր զրույց";
+
+            if (!currentChat) {
+                const now = new Date().toISOString();
+
+                currentChat = {
+                    id: sessionId,
+                    title: generatedTitle,
+                    createdAt: now,
+                    updatedAt: now,
+                    favorite: false
+                };
+
+                chats.unshift(currentChat);
+
+            } else if (
+                currentChat.title === "Նոր զրույց" &&
+                firstUserMessage
+            ) {
+                currentChat.title = generatedTitle;
+            }
+
+          
+            // ==========================================
+            // 5. ZENIX COMPLETE MEMORY SYSTEM
+            // ==========================================
+
+            try {
+                // 1. Նախ ստուգում ենք հաստատումը կամ մերժումը։
+                const confirmationResult =
+                    handleMemoryConfirmation(latestUserMessage);
+
+                confirmationHandled = [
+                    "saved",
+                    "exists",
+                    "cancelled",
+                    "error"
+                ].includes(confirmationResult);
+
+                if (confirmationResult === "saved") {
+
+                    memoryNotice =
+                        "💙 Հաստատումը ստացա և պահպանեցի տեղեկությունը հիշողության մեջ։";
+
+                } else if (confirmationResult === "exists") {
+
+                    memoryNotice =
+                        "Այս տեղեկությունն արդեն պահպանված էր իմ հիշողության մեջ։";
+
+                } else if (confirmationResult === "cancelled") {
+
+                    memoryNotice =
+                        "Լավ, ինչպես կամենաս։ Այդ տեղեկությունը չեմ պահի։";
+
+                } else if (confirmationResult === "error") {
+
+                    memoryNotice =
+                        "Չհաջողվեց փոփոխել հիշողությունը։ Խնդրում եմ կրկին փորձիր։";
+
+                } else {
+
+                    // 2. Ստուգում ենք մոռանալու հրամանը։
+                    if (isForgetCommand(latestUserMessage)) {
+
+                        confirmationHandled = true;
+
+                        const forgetResult =
+                            await forgetFact(latestUserMessage);
+
+                        if (forgetResult === true) {
+
+                            memoryNotice =
+                                "💙 Հաջողությամբ ջնջեցի նշված տեղեկությունը հիշողությունից։";
+
+                        } else if (forgetResult === "all") {
+
+                            memoryNotice =
+                                "Հաջողությամբ մաքրեցի պահպանված հիշողությունները։";
+
+                        } else if (forgetResult === "not_found") {
+
+                            memoryNotice =
+                                "Այդ տեղեկությունը չգտա պահպանված հիշողության մեջ։";
+
+                        } else {
+
+                            memoryNotice =
+                                "Չհաջողվեց ջնջել տեղեկությունը։ Խնդրում եմ կրկին փորձիր։";
+                        }
+
+                    } else {
+
+                        // 3. Ստուգում ենք բացահայտ հիշելու հրամանը։
+                        const explicitRemember =
+                            hasRememberCommand(latestUserMessage);
+
+                        const memoryMessage = explicitRemember
+                            ? cleanRememberCommand(latestUserMessage)
+                            : latestUserMessage;
+
+                        if (explicitRemember) {
+                            confirmationHandled = true;
+                        }
+
+                        // 4. Ստուգում ենք սպասող հիշողությունը։
+                        const memoryBeforeAnalysis = loadMemory();
+
+                        const hasPendingMemory = Boolean(
+                            memoryBeforeAnalysis?.pending_memory
+                        );
+
+                        if (hasPendingMemory) {
+
+                            if (explicitRemember) {
+                                memoryNotice =
+                                    "Նախ պատասխանիր նախորդ հիշողության հաստատման հարցին՝ «Այո» կամ «Ոչ»։";
+                            }
+
+                        } else if (
+                            explicitRemember &&
+                            !memoryMessage
+                        ) {
+
+                            memoryNotice =
+                                "Գրիր, թե ինչ տեղեկություն ես ցանկանում, որ հիշեմ։";
+
+                        } else {
+
+                            // 5. Վերլուծում ենք նոր տեղեկությունը։
+                            const automaticMemoryResult =
+                                await saveAutomaticMemory(memoryMessage);
+
+                            if (automaticMemoryResult === "saved") {
+
+                                memoryNotice =
+                                    "💙 Քո նոր տեղեկությունը պահպանեցի իմ հիշողության մեջ։";
+
+                            } else if (
+                                automaticMemoryResult === "exists"
+                            ) {
+
+                                memoryNotice =
+                                    "Այս տեղեկությունն արդեն պահպանված է իմ հիշողության մեջ։";
+
+                            } else if (
+                                automaticMemoryResult &&
+                                typeof automaticMemoryResult === "object" &&
+                                automaticMemoryResult.status === "confirmation" &&
+                                automaticMemoryResult.detected
+                            ) {
+
+                                // 6. Պահպանում ենք սպասող հիշողությունը։
+                                const pendingSaved = setPendingMemory(
+                                    automaticMemoryResult.detected
+                                );
+
+                                if (pendingSaved) {
+
+                                    const detectedValue =
+                                        String(
+                                            automaticMemoryResult.detected.value || ""
+                                        ).trim();
+
+                                    memoryNotice =
+                                        `Հիշե՞մ այս տեղեկությունը՝ «${detectedValue}»։ ` +
+                                        "Պատասխանիր «Այո»՝ պահպանելու կամ «Ոչ»՝ մերժելու համար։";
+
+                                } else {
+
+                                    memoryNotice =
+                                        "Չհաջողվեց պատրաստել հիշողության հաստատման հարցումը։";
+                                }
+
+                            } else if (explicitRemember) {
+
+                                memoryNotice =
+                                    "Չկարողացա վստահորեն ճանաչել նշված տեղեկությունը։ Փորձիր այն ավելի հստակ գրել։";
+                            }
+                        }
+                    }
+                }
+
+            } catch (memoryError) {
+
+                console.error(
+                    "ZENIX COMPLETE MEMORY ERROR:",
+                    memoryError.message
+                );
+
+                if (isForgetCommand(latestUserMessage) ||
+                    hasRememberCommand(latestUserMessage)) {
+
+                    confirmationHandled = true;
+
+                    memoryNotice =
+                        "Հիշողության գործողության ժամանակ սխալ առաջացավ։ Խնդրում եմ կրկին փորձիր։";
+                }
+            }
+
+            // ==========================================
+            // 6. LOAD UPDATED USER MEMORY
+            // ==========================================
+
+
             const memory = loadMemory();
 
-            // 5. Հարցում ենք ուղարկում Gemini-ին
-            const answer = await askGemini(
-                safeHistory,
-                memory
-            );
+            // ==========================================
+            // 7. SEND MESSAGE TO GEMINI
+            // ==========================================
+
+            let answer;
+
+            // Հաստատման կամ մերժման դեպքում
+            // Gemini-ի լրացուցիչ հարցում չենք ուղարկում։
+            if (confirmationHandled) {
+
+                answer = memoryNotice || "Լավ, հասկացա։";
+
+            } else {
+
+                answer = await askGemini(
+                    safeHistory,
+                    memory
+                );
+            }
 
             if (
                 typeof answer !== "string" ||
@@ -5010,16 +6277,32 @@ if (!currentChat) {
                 throw new Error("EMPTY_GEMINI_RESPONSE");
             }
 
-            // 6. Ավելացնում ենք AI-ի պատասխանը
+            // ==========================================
+            // 8. FINAL RESPONSE
+            // ==========================================
+
+            const finalAnswer = confirmationHandled
+                ? answer.trim()
+                : memoryNotice
+                    ? answer.trim() + "\n\n" + memoryNotice
+                    : answer.trim();
+
+            // ==========================================
+            // 9. UPDATE CHAT HISTORY
+            // ==========================================
+
             const updatedHistory = [
                 ...safeHistory,
                 {
                     role: "assistant",
-                    text: answer.trim()
+                    text: finalAnswer
                 }
             ];
 
-            // 7. Պահպանում ենք տվյալ զրույցի պատմությունը
+            // ==========================================
+            // 10. SAVE CHAT HISTORY
+            // ==========================================
+
             const paths = getUserChatsPaths();
 
             const chatFile = path.join(
@@ -5032,19 +6315,26 @@ if (!currentChat) {
                 "." +
                 process.pid +
                 "." +
-                Date.now() +
+                crypto.randomUUID() +
                 ".tmp";
 
             try {
                 fs.writeFileSync(
                     tempFile,
                     JSON.stringify(updatedHistory, null, 2),
-                    "utf8"
+                    {
+                        encoding: "utf8",
+                        flag: "wx"
+                    }
                 );
 
-                JSON.parse(
+                const verified = JSON.parse(
                     fs.readFileSync(tempFile, "utf8")
                 );
+
+                if (!Array.isArray(verified)) {
+                    throw new Error("INVALID_CHAT_HISTORY_FILE");
+                }
 
                 fs.renameSync(
                     tempFile,
@@ -5057,37 +6347,38 @@ if (!currentChat) {
                 }
             }
 
-            // 8. Թարմացնում ենք զրույցի ժամանակը
+            // ==========================================
+            // 11. UPDATE CHAT METADATA
+            // ==========================================
+
             currentChat.updatedAt =
                 new Date().toISOString();
 
             if (!saveUserChats(chats)) {
-                console.error(
-                    "ZENIX CHAT METADATA SAVE FAILED"
-                );
+                throw new Error("CHAT_METADATA_SAVE_FAILED");
             }
 
-            // 9. Թարմացնում ենք ընդհանուր պատմությունը
-            if (
-                !saveUserHistory(
-                    req.user.userId,
-                    updatedHistory
-                )
-            ) {
-                console.error(
-                    "ZENIX USER HISTORY SAVE FAILED"
-                );
-            }
+            // ==========================================
+            // 12. SAVE GENERAL USER HISTORY
+            // ==========================================
+
+            saveUserHistory(
+                userId,
+                updatedHistory
+            );
 
             console.log(
                 "ZENIX CHAT SUCCESS:",
                 sessionId
             );
 
-            // 10. Վերադարձնում ենք պատասխանը frontend-ին
+            // ==========================================
+            // 13. RETURN RESPONSE
+            // ==========================================
+
             return res.json({
                 success: true,
-                reply: answer.trim()
+                reply: finalAnswer
             });
 
         } catch (error) {
@@ -5103,63 +6394,7 @@ if (!currentChat) {
         }
     }
 );
-// ==========================================
-// ZENIX CREATE NEW CHAT
-// LAZY STORAGE
-// ==========================================
 
-app.post(
-    "/api/chats",
-    requireAuth,
-    userMemoryContext,
-    (req, res) => {
-        try {
-            const userId = req.user.userId;
-            const paths = getUserChatsPaths();
-
-            const now = new Date().toISOString();
-
-            const newChat = {
-                id: makeChatId(),
-                title: "Նոր զրույց",
-                createdAt: now,
-                updatedAt: now
-            };
-
-            // Եթե օգտատերն արդեն ունի անձնական պահոց,
-            // պահպանում ենք նոր դատարկ զրույցը։
-            if (fs.existsSync(paths.userDirectory)) {
-                ensureUserStorage(userId);
-
-                const chats = loadUserChats();
-
-                chats.unshift(newChat);
-
-                if (!saveUserChats(chats)) {
-                    throw new Error("CHAT_SAVE_FAILED");
-                }
-            }
-
-            // Եթե պահոց չկա, վերադարձնում ենք ժամանակավոր
-            // զրույցի ID-ն՝ առանց ֆայլեր ստեղծելու։
-            return res.status(201).json({
-                success: true,
-                chat: newChat
-            });
-
-        } catch (error) {
-            console.error(
-                "ZENIX CREATE CHAT ERROR:",
-                error.message
-            );
-
-            return res.status(500).json({
-                success: false,
-                error: error.message || "CHAT_CREATE_FAILED"
-            });
-        }
-    }
-);
 app.listen(PORT, () => {
     console.log(
         `ZENIX server running at http://localhost:${PORT}`

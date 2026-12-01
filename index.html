@@ -1,5 +1,4 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="hy" dir="ltr">
 <head>
     <meta charset="UTF-8">
@@ -9,6 +8,7 @@
 
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/png" href="favicon.png">
+    
 </head>
 
 <body>
@@ -17,10 +17,26 @@
 
     <div class="mobile-overlay" id="mobileOverlay" aria-hidden="true"></div>
 
-    <!-- SIDEBAR -->
+    <!-- LEFT SIDEBAR -->
     <aside class="sidebar">
 
-        <h2>🤖 ZENIX</h2>
+        <div class="zenix-brand">
+            <div class="zenix-logo-mark">
+                <svg viewBox="0 0 100 100">
+                    <path d="M18 23 H82" class="z-line"/>
+                    <path d="M77 29 L55 48" class="z-line"/>
+                    <path d="M44 60 L22 80" class="z-line"/>
+                    <path d="M18 80 H82" class="z-line"/>
+                    <path d="M45 49 L55 49" class="z-cut"/>
+                    <circle cx="50" cy="54" r="3.5" class="z-led"/>
+                </svg>
+            </div>
+
+            <div class="zenix-brand-info">
+                <span class="zenix-brand-name">ZENIX</span>
+                <span class="zenix-brand-subtitle">ARTIFICIAL INTELLIGENCE</span>
+            </div>
+        </div>
 
         <nav class="zenix-navigation">
 
@@ -35,13 +51,18 @@
             </button>
 
             <button class="zenix-nav-btn" data-page="favorites">
-              <img src="images/Favorites.png" alt="" class="nav-icon">
+                <img src="images/Favorites.png" alt="" class="nav-icon">
                 <span data-i18n="navigation.favorites">Սիրվածներ</span>
             </button>
 
             <button class="zenix-nav-btn" id="settingsBtn" data-page="settings">
                 <img src="images/settings.png" alt="" class="nav-icon">
                 <span data-i18n="interface.settings">Կարգավորումներ</span>
+            </button>
+
+            <button class="zenix-nav-btn" data-page="about">
+                <img src="images/robot.png" alt="" class="nav-icon">
+                <span data-i18n="navigation.about">Մեր մասին</span>
             </button>
 
         </nav>
@@ -59,7 +80,7 @@
     </aside>
 
 
-    <!-- MAIN -->
+    <!-- CENTER MAIN CONTENT -->
     <main class="main">
 
         <header class="zenix-header">
@@ -81,477 +102,670 @@
         </header>
 
 
-        <!-- HOME PAGE -->
-        <section id="homePage" class="page">
+      <!-- HOME PAGE: replace only the existing <section id="homePage"> ... </section> with this block -->
+<section id="homePage" class="page zenix-home-page">
 
-            <div class="robot-area">
+    <div class="zenix-home-hero">
+        <div class="zenix-home-copy">
+            <div class="zenix-home-badge">
+                <span class="zenix-home-status-dot"></span>
+                <span>ZENIX AI ASSISTANT</span>
+            </div>
 
-                <div class="robot-3d" id="robot">
+            <p class="zenix-home-kicker">INTELLIGENCE BEYOND LIMITS</p>
 
-                    <div class="antenna"></div>
+            <h1 class="zenix-home-title" data-i18n="messages.welcome">
+                Ես ZENIX-ն եմ
+            </h1>
 
-                    <div class="robot-head">
-                        <div class="ear left-ear"></div>
-                        <div class="ear right-ear"></div>
+            <h2 class="zenix-home-subtitle" data-i18n="interface.description">
+                Քո անձնական արհեստական բանականությունը
+            </h2>
 
-                        <div class="visor">
-                            <div class="eye"></div>
-                            <div class="eye"></div>
-                            <div class="robot-mouth"></div>
-                        </div>
+            <p class="zenix-home-greeting" data-i18n="interface.greeting">
+                Բարև՛։ Ես պատրաստ եմ օգնել քեզ ❤️
+            </p>
+
+            <div class="zenix-home-buttons">
+                <button
+                    type="button"
+                    class="zenix-home-primary-btn"
+                    id="homeStartChatBtn"
+                    onclick="document.getElementById('userInput')?.focus()">
+                    <span aria-hidden="true">✦</span>
+                    <span data-i18n="chats.new">Սկսել զրույց</span>
+                    <span aria-hidden="true">→</span>
+                </button>
+
+                <button type="button" class="zenix-home-secondary-btn zenix-nav-btn" data-page="chats">
+                    <span data-i18n="navigation.chats">Զրույցներ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- CSS-built ZENIX energy emblem: no image file or 3D robot required -->
+        <div class="zenix-home-art" aria-hidden="true">
+            <div class="zenix-energy-orbit zenix-orbit-one"></div>
+            <div class="zenix-energy-orbit zenix-orbit-two"></div>
+            <div class="zenix-energy-orbit zenix-orbit-three"></div>
+            <div class="zenix-energy-halo"></div>
+            <div class="zenix-energy-core">
+                <span class="zenix-energy-letter">Z</span>
+            </div>
+            <span class="zenix-energy-particle zenix-particle-one"></span>
+            <span class="zenix-energy-particle zenix-particle-two"></span>
+            <span class="zenix-energy-particle zenix-particle-three"></span>
+        </div>
+    </div>
+
+    <div class="zenix-home-section-heading">
+        <div>
+            <span class="zenix-home-section-kicker">EXPLORE ZENIX</span>
+            <h2 data-i18n="home.quickAccess">ՔՈ ՀՆԱՐԱՎՈՐՈՒԹՅՈՒՆՆԵՐԸ</h2>
+        </div>
+        <span class="zenix-home-section-line" aria-hidden="true"></span>
+    </div>
+
+    <div class="zenix-home-quick-cards">
+        <button type="button" class="zenix-home-quick-card zenix-nav-btn" data-page="chats">
+            <span class="zenix-home-card-icon" aria-hidden="true">✧</span>
+            <span class="zenix-home-card-copy">
+                <strong data-i18n="navigation.chats">Զրույցներ</strong>
+                <small data-i18n="chats.description">Քո բոլոր զրույցները մեկ վայրում</small>
+            </span>
+            <span class="zenix-home-card-arrow" aria-hidden="true">↗</span>
+        </button>
+
+        <button type="button" class="zenix-home-quick-card zenix-nav-btn" data-page="favorites">
+            <span class="zenix-home-card-icon" aria-hidden="true">★</span>
+            <span class="zenix-home-card-copy">
+                <strong data-i18n="navigation.favorites">Սիրվածներ</strong>
+                <small data-i18n="favorites.description">Քո պահպանած կարևոր զրույցները</small>
+            </span>
+            <span class="zenix-home-card-arrow" aria-hidden="true">↗</span>
+        </button>
+
+        <button type="button" class="zenix-home-quick-card zenix-nav-btn" data-page="settings">
+            <span class="zenix-home-card-icon" aria-hidden="true">⚙</span>
+            <span class="zenix-home-card-copy">
+                <strong data-i18n="interface.settings">Կարգավորումներ</strong>
+                <small data-i18n="settings.description">Կառավարիր ZENIX-ի նախընտրությունները</small>
+            </span>
+            <span class="zenix-home-card-arrow" aria-hidden="true">↗</span>
+        </button>
+
+        <button type="button" class="zenix-home-quick-card" onclick="document.getElementById('userInput')?.focus()">
+            <span class="zenix-home-card-icon" aria-hidden="true">♫</span>
+            <span class="zenix-home-card-copy">
+                <strong>ZENIX VOICE &amp; CHAT</strong>
+                <small data-i18n="interface.placeholder">Գրիր քո հաղորդագրությունը...</small>
+            </span>
+            <span class="zenix-home-card-arrow" aria-hidden="true">↗</span>
+        </button>
+    </div>
+
+    <!-- Keep these IDs unchanged: cods.js uses them for chat and voice actions. -->
+    <section class="chat zenix-home-chat">
+        <div id="messages" class="messages" aria-live="polite" aria-label="Chat messages"></div>
+
+     
+<div class="input-area">
+    <input
+        id="userInput"
+        type="text"
+        data-i18n-placeholder="interface.placeholder"
+        placeholder="Գրիր քո հաղորդագրությունը..."
+        autocomplete="off">
+
+    <button
+        id="sendBtn"
+        type="button"
+        data-i18n-title="interface.send"
+        title="Ուղարկել հաղորդագրությունը"
+        aria-label="Ուղարկել">
+
+        <span class="button-label" data-i18n="interface.send"><img src="images/send.svg" alt="" srcset=""></span>
+
+        <svg class="zenix-button-icon send-icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            <path d="M22 2 11 13"/>
+            <path d="m22 2-7 20-4-9-9-4Z"/>
+        </svg>
+    </button>
+
+    <button
+        id="voiceBtn"
+        type="button"
+        data-i18n-title="interface.microphone"
+        title="Խոսափող"
+        aria-label="Խոսափող">
+
+        <span class="button-label" data-i18n="interface.microphone"><img src="images/microphone.svg" alt="" srcset=""></span>
+
+        <svg class="zenix-button-icon microphone-icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            <rect x="9" y="2" width="6" height="12" rx="3"/>
+            <path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+            <path d="M12 19v3"/>
+            <path d="M8 22h8"/>
+        </svg>
+    </button>
+</div>
+
+    </section>
+
+</section>
+
+
+
+        <!-- CHATS PAGE -->
+        <section id="chatsPage" class="page zenix-content-page" hidden>
+
+            <button class="back-home" type="button">
+                <img src="images/home.png" alt="Home">
+                <span data-i18n="navigation.back">Գլխավոր էջ</span>
+            </button>
+
+            <div class="content-page-header">
+
+                <div class="content-heading">
+
+                    <div class="content-icon">
+                        <img src="images/chats.png" alt="" class="content-icon-img">
                     </div>
 
-                    <div class="neck"></div>
-
-                    <div class="robot-torso">
-                        <div class="core"></div>
-                        <div class="chest-light"></div>
-                        <div class="robot-name">ZENIX</div>
-                    </div>
-
-                    <div class="arms">
-                        <div class="arm left-arm"></div>
-                        <div class="arm right-arm"></div>
-                    </div>
-
-                    <div class="legs">
-                        <div class="leg"></div>
-                        <div class="leg"></div>
-                    </div>
-
-                    <div class="hologram-floor">
-                        <div class="floor-ring ring-one"></div>
-                        <div class="floor-ring ring-two"></div>
-                        <div class="floor-ring ring-three"></div>
-                        <div class="floor-glow"></div>
+                    <div>
+                        <span class="content-eyebrow">ZENIX AI</span>
+                        <h2 data-i18n="navigation.chats">Իմ զրույցները</h2>
+                        <p data-i18n="chats.description">Քո բոլոր զրույցները մեկ վայրում</p>
                     </div>
 
                 </div>
 
-                <h1 data-i18n="messages.welcome">Ես ZENIX-ն եմ</h1>
+                <div class="content-header-actions">
 
-                <p data-i18n="interface.description">
-                    Քո անձնական արհեստական բանականությունը
-                </p>
+                    <div class="content-search">
+                        <i data-lucide="search"></i>
+                        <input
+                            id="chatSearchInput"
+                            type="search"
+                            placeholder="Որոնել զրույցներ..."
+                            data-i18n-placeholder="chats.search"
+                            aria-label="Որոնել զրույցներ..."
+                            data-i18n-aria-label="chats.search">
+                    </div>
 
-                <p data-i18n="interface.greeting">
-                    Բարև՛։ Ես պատրաստ եմ օգնել քեզ ❤️
-                </p>
+                    <button
+                        class="content-action-button"
+                        id="newChatBtn"
+                        type="button">
+                        <i data-lucide="plus"></i>
+                        <span data-i18n="chats.new">Նոր զրույց</span>
+                    </button>
+
+                </div>
 
             </div>
 
+            <div class="content-section-title">
 
-            <!-- CHAT -->
-            <section class="chat">
-
-                <div id="messages" class="messages"
-                    aria-live="polite" aria-label="Chat messages"></div>
-
-                <div class="input-area">
-
-                    <input id="userInput" type="text"
-                        data-i18n-placeholder="interface.placeholder"
-                        placeholder="Գրիր քո հաղորդագրությունը..."
-                        autocomplete="off">
-
-                    <button id="sendBtn" type="button"
-                        data-i18n="interface.send">➤</button>
-
-                    <button id="voiceBtn" type="button"
-                        data-i18n="interface.microphone">🎤</button>
-
+                <div>
+                    <h3 data-i18n="chats.recent">Վերջին զրույցները</h3>
+                    <p data-i18n="chats.history">Քո զրույցների պատմությունը</p>
                 </div>
 
-            </section>
+                <div class="content-filter">
+                    <i data-lucide="sliders-horizontal"></i>
+                    <span data-i18n="chats.all">Բոլորը</span>
+                </div>
+
+            </div>
+
+            <div class="chat-list-container" id="chatList">
+                <div class="empty-state" id="chatEmptyState">
+
+                    <div class="empty-state-visual">
+                        <div class="empty-glow"></div>
+                        <img src="images/chats.png" alt="" class="content-icon-img">
+                    </div>
+
+                    <h3 data-i18n="chats.emptyTitle">Դեռ զրույցներ չկան</h3>
+
+                    <p data-i18n="chats.emptyDescription">
+                        Երբ սկսես զրուցել ZENIX-ի հետ,
+                        քո զրույցները կհայտնվեն այստեղ։
+                    </p>
+
+                    <div class="empty-state-decoration">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="content-footer-note">
+                <i data-lucide="shield-check"></i>
+                <span data-i18n="chats.footer">Քո զրույցները նախատեսված են քեզ համար</span>
+            </div>
 
         </section>
 
 
-        <!-- CHATS PAGE -->
-       
-<section id="chatsPage" class="page zenix-content-page" hidden>
+        <!-- FAVORITES PAGE -->
+        <section id="favoritesPage" class="page zenix-content-page" hidden>
+
+            <button class="back-home" type="button">
+                <img src="images/home.png" alt="Home">
+                <span data-i18n="navigation.back">Գլխավոր էջ</span>
+            </button>
+
+            <div class="content-page-header">
+
+                <div class="content-heading">
+
+                    <div class="content-icon favorite-icon">
+                        <img src="images/Favorites.png" alt="" class="content-icon-img">
+                    </div>
+
+                    <div>
+                        <span class="content-eyebrow">ZENIX COLLECTION</span>
+                        <h2 data-i18n="navigation.favorites">Սիրվածներ</h2>
+                        <p data-i18n="favorites.description">Քո պահպանած կարևոր զրույցները</p>
+                    </div>
+
+                </div>
+
+                <div class="content-header-actions">
+
+                    <div class="content-search">
+                        <i data-lucide="search"></i>
+                        <input type="search"
+                            placeholder="Որոնել սիրվածներում..."
+                            data-i18n-placeholder="favorites.search"
+                            aria-label="Որոնել սիրվածներում..."
+                            data-i18n-aria-label="favorites.search">
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="content-section-title">
+
+                <div>
+                    <h3 data-i18n="favorites.collection">Իմ հավաքածուն</h3>
+                    <p data-i18n="favorites.collectionDescription">Քեզ համար առանձնացված զրույցներ</p>
+                </div>
+
+                <div class="content-filter">
+                    <i data-lucide="star"></i>
+                    <span data-i18n="favorites.filter">Սիրվածներ</span>
+                </div>
+
+            </div>
+
+            <div class="favorites-list-container">
+
+                <div class="empty-state favorite-empty-state">
+
+                    <div class="empty-state-visual favorite-visual">
+                        <div class="empty-glow"></div>
+                        <img src="images/Favorites.png" alt="" class="content-icon-img">
+                    </div>
+
+                    <h3 data-i18n="favorites.emptyTitle">Դեռ սիրվածներ չունես</h3>
+
+                    <p data-i18n="favorites.emptyDescription">
+                        Քեզ կարևոր զրույցները կարող ես
+                        հետագայում ավելացնել այս բաժնում։
+                    </p>
+
+                    <div class="empty-state-decoration">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="content-footer-note">
+                <i data-lucide="heart"></i>
+                <span data-i18n="favorites.footer">Քո ամենակարևոր զրույցները՝ մեկ վայրում</span>
+            </div>
+
+        </section>
+
+
+        <!-- SETTINGS PAGE -->
+        <section id="settingsPanel" class="page zenix-content-page" hidden>
+
+            <button class="back-home" type="button">
+                <img src="images/home.png" alt="Home">
+                <span data-i18n="navigation.back">Գլխավոր էջ</span>
+            </button>
+
+            <div class="content-page-header">
+
+                <div class="content-heading">
+
+                    <div class="content-icon settings-icon">
+                        <img src="images/settings.png" alt="" class="content-icon-img">
+                    </div>
+
+                    <div>
+                        <span class="content-eyebrow">ZENIX CONTROL CENTER</span>
+                        <h2 data-i18n="interface.settings">Կարգավորումներ</h2>
+                        <p data-i18n="settings.description">Կառավարիր ZENIX-ի նախընտրությունները</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="settings-layout">
+
+                <!-- GENERAL SETTINGS -->
+                <div class="settings-card">
+
+                    <div class="settings-card-header">
+
+                        <div class="settings-card-icon">
+                            <img src="images/general.png" alt="" class="content-icon-img">
+                        </div>
+
+                        <div>
+                            <h3 data-i18n="settings.general">Ընդհանուր</h3>
+                            <p data-i18n="settings.generalDescription">Հիմնական կարգավորումներ</p>
+                        </div>
+
+                    </div>
+
+                    <div class="settings-option">
+
+                        <div class="settings-option-info">
+
+                            <div class="settings-option-icon">
+                                <img src="images/language.png" alt="" class="content-icon-img">
+                            </div>
+
+                            <div>
+                                <h4 data-i18n="interface.language">Լեզու</h4>
+                                <p data-i18n="interface.languageDescription">
+                                    Ընտրիր ZENIX-ի աշխատանքային լեզուն։
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div id="languageSettings">
+
+                            <label for="languageSelect" data-i18n="interface.selectLanguage">
+                                Ընտրիր լեզուն՝
+                            </label>
+
+                            <select id="languageSelect">
+                                <option value="hy">🇦🇲 Հայերեն</option>
+                                <option value="en">🇬🇧 English</option>
+                                <option value="ru">🇷🇺 Русский</option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- APPEARANCE SETTINGS -->
+                <div class="settings-card">
+
+                    <div class="settings-card-header">
+
+                        <div class="settings-card-icon">
+                            <img src="images/appearance.png" alt="" class="content-icon-img">
+                        </div>
+
+                        <div>
+                            <h3 data-i18n="settings.appearance">Արտաքին տեսք</h3>
+                            <p data-i18n="settings.appearanceDescription">ZENIX-ի տեսողական ոճը</p>
+                        </div>
+
+                    </div>
+
+                    <div class="settings-option">
+
+                        <div class="settings-option-info">
+
+                            <div class="settings-option-icon">
+                                <img src="images/dark-mode.png" alt="" class="content-icon-img">
+                            </div>
+
+                            <div>
+                                <h4 data-i18n="settings.darkMode">Մուգ թեմա</h4>
+                                <p data-i18n="settings.darkModeDescription">ZENIX-ի հիմնական մուգ դիզայնը</p>
+                            </div>
+
+                        </div>
+
+                        <div class="settings-control">
+                            <span class="settings-status" id="darkModeStatus" aria-live="polite">
+                                Ակտիվ
+                            </span>
+
+                            <button
+                                type="button"
+                                class="settings-toggle is-on"
+                                id="darkModeToggle"
+                                role="switch"
+                                aria-checked="true"
+                                aria-label="Մուգ թեմա">
+                                <span class="settings-toggle-track">
+                                    <span class="settings-toggle-thumb"></span>
+                                </span>
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <div class="settings-option">
+
+                        <div class="settings-option-info">
+
+                            <div class="settings-option-icon">
+                                <img src="images/Neon_Effects.png" alt="" class="content-icon-img">
+                            </div>
+
+                            <div>
+                                <h4 data-i18n="settings.neon">Նեոնային ոճ</h4>
+                                <p data-i18n="settings.neonDescription">Կապույտ լուսային էֆեկտներ</p>
+                            </div>
+
+                        </div>
+
+                        <div class="settings-control">
+                            <span class="settings-status" id="neonEffectsStatus" aria-live="polite">
+                                Ակտիվ
+                            </span>
+
+                            <button
+                                type="button"
+                                class="settings-toggle is-on"
+                                id="neonEffectsToggle"
+                                role="switch"
+                                aria-checked="true"
+                                aria-label="Նեոնային էֆեկտներ">
+                                <span class="settings-toggle-track">
+                                    <span class="settings-toggle-thumb"></span>
+                                </span>
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ABOUT ZENIX -->
+                <div class="settings-card settings-about-card">
+
+                    <div class="settings-card-header">
+
+                        <div class="settings-card-icon">
+                            <img src="images/robot.png" alt="" class="content-icon-img">
+                        </div>
+
+                        <div>
+                            <h3 data-i18n="settings.ai">ZENIX AI</h3>
+                            <p data-i18n="settings.aiDescription">Քո անձնական արհեստական բանականությունը</p>
+                        </div>
+
+                    </div>
+
+                    <div class="settings-about-content">
+
+                        <div class="settings-about-logo">
+                            <img src="images/robot.png" alt="" class="content-icon-img">
+                        </div>
+
+                        <div>
+                            <h3>ZENIX</h3>
+                            <p>Intelligence Beyond Limits</p>
+                            <span class="settings-version">Version 1.0</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="content-footer-note">
+                <i data-lucide="shield-check"></i>
+                <span data-i18n="settings.footer">ZENIX-ի կառավարման կենտրոն</span>
+            </div>
+
+        </section>
+
+<!-- ABOUT US PAGE -->
+<section id="aboutPage"
+    class="page zenix-content-page zenix-about-page"
+    hidden>
 
     <button class="back-home" type="button">
         <img src="images/home.png" alt="Home">
         <span data-i18n="navigation.back">Գլխավոր էջ</span>
     </button>
 
-    <div class="content-page-header">
+    <div class="zenix-about-hero">
 
-        <div class="content-heading">
+        <div class="zenix-about-logo">Z</div>
 
-            <div class="content-icon">
-                <img src="images/chats.png" alt="" class="content-icon-img">
-            </div>
+        <span class="zenix-about-eyebrow">
+            INTELLIGENCE BEYOND LIMITS
+        </span>
 
-            <div>
-                <span class="content-eyebrow">ZENIX AI</span>
+        <h2 data-i18n="aboutUs.heroTitle">
+            ԲԱՑԱՀԱՅՏԻՐ ZENIX-Ի 
+            <br> ՀՆԱՐԱՎՈՐՈՒԹՅՈՒՆՆԵՐԸ
+        </h2>
 
-                <h2 data-i18n="navigation.chats">Իմ զրույցները</h2>
-
-                <p data-i18n="chats.description">Քո բոլոր զրույցները մեկ վայրում</p>
-            </div>
-
-        </div>
-
-        <div class="content-header-actions">
-
-            <div class="content-search">
-                <i data-lucide="search"></i>
-
-                <input type="search"
-                    placeholder="Որոնել զրույցներ..."
-                    data-i18n-placeholder="chats.search"
-                    aria-label="Որոնել զրույցներ..."
-                    data-i18n-aria-label="chats.search">
-            </div>
-
-           <button
-    class="content-action-button"
-    id="newChatBtn"
-    type="button"
->
-    <i data-lucide="plus"></i>
-    <span data-i18n="chats.new">Նոր զրույց</span>
-</button>
-
-        </div>
+        <p data-i18n="aboutUs.heroDescription">
+            Գաղափարներ, հարցեր, բացահայտումներ։
+            Ամեն ինչ սկսվում է մեկ հարցից։
+            ZENIX-ը քո AI օգնականն է, որի հետ կարող ես
+            ուսումնասիրել նոր թեմաներ, սովորել, գտնել գաղափարներ
+            և ավելի հեշտ լուծել առօրյա խնդիրները։
+        </p>
 
     </div>
 
-    <div class="content-section-title">
+    <div class="zenix-about-grid">
 
-        <div>
-            <h3 data-i18n="chats.recent">Վերջին զրույցները</h3>
-            <p data-i18n="chats.history">Քո զրույցների պատմությունը</p>
-        </div>
+        <article class="zenix-about-card">
+            <div class="zenix-about-icon">🎯</div>
 
-        <div class="content-filter">
-            <i data-lucide="sliders-horizontal"></i>
-            <span data-i18n="chats.all">Բոլորը</span>
-        </div>
+            <h3 data-i18n="aboutUs.missionTitle">
+                ՄԵՐ ՆՊԱՏԱԿԸ
+            </h3>
 
-    </div>
-
-    <div class="chat-list-container">
-
-        <div class="empty-state">
-
-            <div class="empty-state-visual">
-                <div class="empty-glow"></div>
-                <img src="images/chats.png" alt="" class="content-icon-img">
-            </div>
-
-            <h3 data-i18n="chats.emptyTitle">Դեռ զրույցներ չկան</h3>
-
-            <p data-i18n="chats.emptyDescription">
-                Երբ սկսես զրուցել ZENIX-ի հետ,
-                քո զրույցները կհայտնվեն այստեղ։
+            <p data-i18n="aboutUs.missionText">
+                Մենք հավատում ենք, որ տեխնոլոգիան պետք է օգնի
+                մարդուն, ոչ թե բարդացնի նրա կյանքը։
+                Մեր նպատակն է ստեղծել հասանելի և օգտակար AI միջավայր։
             </p>
+        </article>
 
-            <div class="empty-state-decoration">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
+        <article class="zenix-about-card">
+            <div class="zenix-about-icon">🌌</div>
 
-        </div>
+            <h3 data-i18n="aboutUs.visionTitle">
+                ՄԵՐ ՏԵՍԼԱԿԱՆԸ
+            </h3>
 
-    </div>
-
-    <div class="content-footer-note">
-        <i data-lucide="shield-check"></i>
-        <span data-i18n="chats.footer">Քո զրույցները նախատեսված են քեզ համար</span>
-    </div>
-
-</section>
-
-
-<!-- FAVORITES PAGE -->
-<section id="favoritesPage" class="page zenix-content-page" hidden>
-
-    <button class="back-home" type="button">
-        <img src="images/home.png" alt="Home">
-        <span data-i18n="navigation.back">Գլխավոր էջ</span>
-    </button>
-
-    <div class="content-page-header">
-
-        <div class="content-heading">
-
-            <div class="content-icon favorite-icon">
-                <img src="images/Favorites.png" alt="" class="content-icon-img">
-            </div>
-
-            <div>
-                <span class="content-eyebrow">ZENIX COLLECTION</span>
-
-                <h2 data-i18n="navigation.favorites">Սիրվածներ</h2>
-
-                <p data-i18n="favorites.description">Քո պահպանած կարևոր զրույցները</p>
-            </div>
-
-        </div>
-
-        <div class="content-header-actions">
-
-            <div class="content-search">
-                <i data-lucide="search"></i>
-
-                <input type="search"
-                    placeholder="Որոնել սիրվածներում..."
-                    data-i18n-placeholder="favorites.search"
-                    aria-label="Որոնել սիրվածներում..."
-                    data-i18n-aria-label="favorites.search">
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="content-section-title">
-
-        <div>
-            <h3 data-i18n="favorites.collection">Իմ հավաքածուն</h3>
-            <p data-i18n="favorites.collectionDescription">Քեզ համար առանձնացված զրույցներ</p>
-        </div>
-
-        <div class="content-filter">
-            <i data-lucide="star"></i>
-            <span data-i18n="favorites.filter">Սիրվածներ</span>
-        </div>
-
-    </div>
-
-    <div class="favorites-list-container">
-
-        <div class="empty-state favorite-empty-state">
-
-            <div class="empty-state-visual favorite-visual">
-                <div class="empty-glow"></div>
-                <img src="images/Favorites.png" alt="" class="content-icon-img">
-            </div>
-
-            <h3 data-i18n="favorites.emptyTitle">Դեռ սիրվածներ չունես</h3>
-
-            <p data-i18n="favorites.emptyDescription">
-                Քեզ կարևոր զրույցները կարող ես
-                հետագայում ավելացնել այս բաժնում։
+            <p data-i18n="aboutUs.visionText">
+                Մենք պատկերացնում ենք ապագա, որտեղ մարդն ու
+                արհեստական բանականությունը համագործակցում են։
+                Ապագա, որտեղ սովորելը, ստեղծագործելը և նոր բաներ
+                բացահայտելը դառնում են ավելի հասանելի։
             </p>
+        </article>
 
-            <div class="empty-state-decoration">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
+        <article class="zenix-about-card">
+            <div class="zenix-about-icon">⚡</div>
 
-        </div>
+            <h3 data-i18n="aboutUs.specialTitle">
+                ԻՆՉ ԿԱՐՈՂ ԵՍ ԱՆԵԼ ZENIX-Ի ՀԵՏ
+            </h3>
 
-    </div>
-
-    <div class="content-footer-note">
-        <i data-lucide="heart"></i>
-        <span data-i18n="favorites.footer">Քո ամենակարևոր զրույցները՝ մեկ վայրում</span>
-    </div>
-
-</section>
-
-
-<!-- SETTINGS PAGE -->
-<section id="settingsPanel" class="page zenix-content-page" hidden>
-
-    <button class="back-home" type="button">
-        <img src="images/home.png" alt="Home">
-        <span data-i18n="navigation.back">Գլխավոր էջ</span>
-    </button>
-
-    <div class="content-page-header">
-
-        <div class="content-heading">
-
-            <div class="content-icon settings-icon">
-                <img src="images/settings.png" alt="" class="content-icon-img">
-            </div>
-
-            <div>
-                <span class="content-eyebrow">ZENIX CONTROL CENTER</span>
-
-                <h2 data-i18n="interface.settings">Կարգավորումներ</h2>
-
-                <p data-i18n="settings.description">Կառավարիր ZENIX-ի նախընտրությունները</p>
-            </div>
-
-        </div>
+            <p data-i18n="aboutUs.specialText">
+                Տուր հարցերդ, խնդրիր բացատրել բարդ թեմաները,
+                զարգացրու գաղափարներդ, օգտվիր ձայնային
+                հնարավորություններից և շարունակիր զրույցները
+                քեզ հարմար լեզվով։
+            </p>
+        </article>
 
     </div>
 
-    <div class="settings-layout">
+    <div class="zenix-about-footer" >
+      <h2 data-i18n="aboutUs.closingTitle">
+    ՔՈ ԳԱՂԱՓԱՐՆԵՐԸ։ ՔՈ ՀԱՐՑԵՐԸ։ ՔՈ ZENIX-Ը։
+</h2>
 
-        <!-- GENERAL SETTINGS -->
-        <div class="settings-card">
+<span data-i18n="aboutUs.brandLine">
+    ZENIX — INTELLIGENCE BEYOND LIMITS
+</span>
 
-            <div class="settings-card-header">
+        <p data-i18n="aboutUs.honestyNote">
+            ZENIX-ը կարող է սխալվել․ կարևոր տեղեկությունները միշտ ստուգիր։
+        </p>
 
-                <div class="settings-card-icon">
-                    <img src="images/general.png" alt="" class="content-icon-img">
-                </div>
-
-                <div>
-                    <h3 data-i18n="settings.general">Ընդհանուր</h3>
-                    <p data-i18n="settings.generalDescription">Հիմնական կարգավորումներ</p>
-                </div>
-
-            </div>
-
-            <div class="settings-option">
-
-                <div class="settings-option-info">
-
-                    <div class="settings-option-icon">
-                        <img src="images/language.png" alt="" class="content-icon-img">
-                    </div>
-
-                    <div>
-                        <h4 data-i18n="interface.language">Լեզու</h4>
-
-                        <p data-i18n="interface.languageDescription">
-                            Ընտրիր ZENIX-ի աշխատանքային լեզուն։
-                        </p>
-                    </div>
-
-                </div>
-
-                <div id="languageSettings">
-
-                    <label for="languageSelect"
-                        data-i18n="interface.selectLanguage">
-                        Ընտրիր լեզուն՝
-                    </label>
-
-                    <select id="languageSelect">
-                        <option value="hy">🇦🇲 Հայերեն</option>
-                        <option value="en">🇬🇧 English</option>
-                        <option value="ru">🇷🇺 Русский</option>
-                       
-                    </select>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- APPEARANCE SETTINGS -->
-        <div class="settings-card">
-
-            <div class="settings-card-header">
-
-                <div class="settings-card-icon">
-                    <img src="images/appearance.png" alt="" class="content-icon-img">
-                </div>
-
-                <div>
-                    <h3 data-i18n="settings.appearance">Արտաքին տեսք</h3>
-                    <p data-i18n="settings.appearanceDescription">ZENIX-ի տեսողական ոճը</p>
-                </div>
-
-            </div>
-
-            <div class="settings-option">
-
-                <div class="settings-option-info">
-
-                    <div class="settings-option-icon">
-                        <img src="images/dark-mode.png" alt="" class="content-icon-img">
-                    </div>
-
-                    <div>
-                        <h4 data-i18n="settings.darkMode">Մուգ թեմա</h4>
-                        <p data-i18n="settings.darkModeDescription">ZENIX-ի հիմնական մուգ դիզայնը</p>
-                    </div>
-
-                </div>
-
-                <span class="settings-status">
-                    <i data-lucide="check"></i>
-                    <span data-i18n="settings.active">Ակտիվ</span>
-                </span>
-
-            </div>
-
-            <div class="settings-option">
-
-                <div class="settings-option-info">
-
-                    <div class="settings-option-icon">
-                        <img src="images/neon.png" alt="" class="content-icon-img">
-                    </div>
-
-                    <div>
-                        <h4 data-i18n="settings.neon">Նեոնային ոճ</h4>
-                        <p data-i18n="settings.neonDescription">Կապույտ լուսային էֆեկտներ</p>
-                    </div>
-
-                </div>
-
-                <span class="settings-status">
-                    <i data-lucide="check"></i>
-                    <span data-i18n="settings.active">Ակտիվ</span>
-                </span>
-
-            </div>
-
-        </div>
-
-        <!-- ABOUT ZENIX -->
-        <div class="settings-card settings-about-card">
-
-            <div class="settings-card-header">
-
-                <div class="settings-card-icon">
-                    <img src="images/robot.png" alt="" class="content-icon-img">
-                </div>
-
-                <div>
-                    <h3 data-i18n="settings.ai">ZENIX AI</h3>
-                    <p data-i18n="settings.aiDescription">Քո անձնական արհեստական բանականությունը</p>
-                </div>
-
-            </div>
-
-            <div class="settings-about-content">
-
-                <div class="settings-about-logo">
-                    <img src="images/robot.png" alt="" class="content-icon-img">
-                </div>
-
-                <div>
-                    <h3>ZENIX</h3>
-                    <p>Intelligence Beyond Limits</p>
-
-                    <span class="settings-version">
-                        Version 1.0
-                    </span>
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="content-footer-note">
-        <i data-lucide="shield-check"></i>
-        <span data-i18n="settings.footer">ZENIX-ի կառավարման կենտրոն</span>
+        <span"
+      data-i18n="aboutUs.eyebrow">
+    INTELLIGENCE BEYOND LIMITS
+</span>
     </div>
 
 </section>
-
 
     </main>
 
 
-    <!-- RIGHTBAR -->
+    <!-- RIGHT SIDEBAR -->
     <aside class="rightbar">
 
         <h3>⚡ ZENIX STATUS</h3>
@@ -582,7 +796,6 @@
 <script src="./ZENIX-LANGUAGE/languages/ru.js"></script>
 
 
-
 <!-- LANGUAGE MODULES -->
 <script src="./ZENIX-LANGUAGE/js/language.js"></script>
 <script src="./ZENIX-LANGUAGE/js/translations.js"></script>
@@ -593,6 +806,69 @@
 
 <!-- MAIN ZENIX SYSTEM -->
 <script src="cods.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
 
+    // HOME PAGE-ի քարտերը միացնում ենք ձախ մենյուին
+    document.querySelectorAll(
+        ".zenix-home-page .zenix-nav-btn[data-page]"
+    ).forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const page = button.dataset.page;
+
+            const sidebarButton = document.querySelector(
+                `.sidebar .zenix-nav-btn[data-page="${page}"]`
+            );
+
+            if (sidebarButton) {
+                sidebarButton.click();
+            }
+
+        });
+
+    });
+
+
+    // NEW CHAT — օգտագործում ենք գործող համակարգի կոճակը
+    const homeStartChatBtn =
+        document.getElementById("homeStartChatBtn");
+
+    homeStartChatBtn?.addEventListener("click", () => {
+
+        const newChatBtn =
+            document.getElementById("newChatBtn");
+
+        if (newChatBtn) {
+            newChatBtn.click();
+        } else {
+            document.getElementById("userInput")?.focus();
+        }
+
+    });
+
+
+    // VOICE & CHAT — անցնում ենք հաղորդագրության դաշտին
+    const homeVoiceChatBtn =
+        document.getElementById("homeVoiceChatBtn");
+
+    homeVoiceChatBtn?.addEventListener("click", () => {
+
+        const input = document.getElementById("userInput");
+
+        if (input) {
+            input.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+            input.focus();
+        }
+
+    });
+
+});
+</script>
 </body>
 </html>
