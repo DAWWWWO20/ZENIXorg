@@ -1810,4 +1810,3 @@ waveRobot();
     console.log("ZENIX MOBILE PANELS CONNECTED рџ’™");
 
 })();
-
