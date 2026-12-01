@@ -1,4 +1,4 @@
-﻿
+
 // ==========================================
 // ZENIX CONFIG
 // ==========================================
@@ -8,7 +8,6 @@ const API_URL =
     window.location.hostname === "127.0.0.1"
         ? "http://localhost:3000"
         : window.location.origin;
-
 const robot = document.getElementById("robot");
 const mouth = document.querySelector(".robot-mouth");
 
@@ -35,23 +34,53 @@ let listening = false;
 let starting = false;
 let micStartCancelled = false;
 
+// Base64-ը մեծացնում է տվյալների ծավալը, ուստի սահմանափակում ենք
+// ձայնագրության չափը՝ սերվերին չափազանց մեծ JSON հարցում չուղարկելու համար։
+const MAX_VOICE_AUDIO_BYTES = 9 * 1024 * 1024;
+
 // ==========================================
 // SESSION ID
 // ==========================================
 
-const SESSION_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
+const SESSION_ID_PATTERN =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function makeSessionId() {
-    if (window.crypto && typeof window.crypto.randomUUID === "function") {
-        return window.crypto.randomUUID();
+    const cryptoAPI = window.crypto;
+
+    if (
+        !cryptoAPI ||
+        typeof cryptoAPI.getRandomValues !== "function"
+    ) {
+        throw new Error("SECURE_UUID_UNAVAILABLE");
     }
 
+    if (typeof cryptoAPI.randomUUID === "function") {
+        return cryptoAPI.randomUUID();
+    }
+
+    // Անվտանգ UUID v4 պահուստային գեներացում։
+    const bytes = new Uint8Array(16);
+
+    cryptoAPI.getRandomValues(bytes);
+
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+    const hex = Array.from(
+        bytes,
+        byte => byte.toString(16).padStart(2, "0")
+    ).join("");
+
     return (
-        Date.now().toString(36) +
-        Math.random().toString(36).slice(2, 12) +
-        Math.random().toString(36).slice(2, 12)
+        hex.slice(0, 8) + "-" +
+        hex.slice(8, 12) + "-" +
+        hex.slice(12, 16) + "-" +
+        hex.slice(16, 20) + "-" +
+        hex.slice(20)
     );
 }
+
 
 let fallbackSessionId = null;
 
@@ -164,6 +193,9 @@ function logoutUser() {
         sessionStorage.removeItem(AUTH_TOKEN_KEY);
         localStorage.removeItem("zenix_user_name");
         sessionStorage.removeItem("zenix_user_name");
+
+        // Մաքրում ենք նախորդ օգտատիրոջ Session ID-ն։
+        localStorage.removeItem("zenix_session");
 
     } catch (error) {
         console.error("AUTH LOGOUT ERROR:", error);
@@ -467,12 +499,14 @@ function robotTalk() {
     try {
         startTalking();
 
-        if (robotTalkTimer) {
-            clearTimeout(robotTalkTimer);
+        // Անվտանգ, նախապես սկզբնավորված timer՝ առանց չհայտարարված փոփոխականի։
+        if (window.ZENIX_ROBOT_TALK_TIMER !== null &&
+            window.ZENIX_ROBOT_TALK_TIMER !== undefined) {
+            clearTimeout(window.ZENIX_ROBOT_TALK_TIMER);
         }
 
-        robotTalkTimer = setTimeout(() => {
-            robotTalkTimer = null;
+        window.ZENIX_ROBOT_TALK_TIMER = setTimeout(() => {
+            window.ZENIX_ROBOT_TALK_TIMER = null;
 
             try {
                 stopTalking();
@@ -540,9 +574,7 @@ function checkGreeting(text) {
 // CHAT MESSAGES
 // ==========================================
 
-function addMessage(text, sender = "bot") {
-    if (!messages) return null;
-
+function createMessageElement(text, sender = "bot") {
     const message = document.createElement("div");
 
     message.className = sender === "user"
@@ -550,6 +582,14 @@ function addMessage(text, sender = "bot") {
         : "message";
 
     message.textContent = text;
+
+    return message;
+}
+
+function addMessage(text, sender = "bot") {
+    if (!messages) return null;
+
+    const message = createMessageElement(text, sender);
 
     messages.appendChild(message);
     messages.scrollTop = messages.scrollHeight;
@@ -563,7 +603,20 @@ function showLoading() {
     const loading = document.createElement("div");
 
     loading.className = "message loading-message";
-loading.textContent = "ZENIX-ը մտածում է... 💙";
+
+    const currentLanguage = String(
+        window.ZENIX_LANGUAGE?.getCurrentLanguage?.() || "hy"
+    ).slice(0, 2).toLowerCase();
+
+    const loadingTexts = {
+        hy: "ZENIX-ը մտածում է... 💙",
+        en: "ZENIX is thinking... 💙",
+        ru: "ZENIX думает... 💙"
+    };
+
+    loading.textContent =
+        loadingTexts[currentLanguage] || loadingTexts.hy;
+
     messages.appendChild(loading);
     messages.scrollTop = messages.scrollHeight;
 
@@ -671,9 +724,7 @@ function speakWithBrowser(text) {
             const voiceLanguages = {
                 hy: "hy-AM",
                 en: "en-US",
-                ru: "ru-RU",
-                es: "es-ES",
-                fr: "fr-FR"
+                ru: "ru-RU"
             };
 
             const selectedLanguage =
@@ -881,6 +932,14 @@ async function speakReply(text) {
         if (audio) {
             audio.onended = null;
             audio.onerror = null;
+
+            try {
+                audio.pause();
+                audio.removeAttribute("src");
+                audio.load();
+            } catch (cleanupError) {
+                console.warn("ZENIX AUDIO CLEANUP ERROR:", cleanupError);
+            }
         }
 
         if (audioUrl) {
@@ -930,19 +989,29 @@ async function sendMessage() {
 
         // Պատրաստում ենք հարցման պատմությունը
         // առանց հիմնական history-ն փոխելու։
+        // Սերվերին ուղարկում ենք միայն վերջին 20 հաղորդագրությունը.
+        // Էկրանին ցուցադրվող հին հաղորդագրությունները չեն ջնջվում։
         const requestHistory = [
             ...history,
             {
                 role: "user",
                 text
             }
-        ];
+        ].slice(-20);
+
+        // Հաղորդագրությունը անմիջապես ցույց ենք տալիս զրույցում,
+        // որպեսզի ուղարկելուց հետո չսպասի սերվերի պատասխանին։
+        addMessage(text, "user");
+
+        // Մաքրում ենք մուտքագրման դաշտը անմիջապես ուղարկելուց հետո։
+        // Եթե օգտատերը նոր տեքստ գրի հարցման ընթացքում, այն չենք ջնջի։
+        if (input.value.trim() === text) {
+            input.value = "";
+        }
 
         loading = showLoading();
 
-  
-
-let response = await fetch(API_URL + "/api/chat", {
+        const response = await fetch(API_URL + "/api/chat", {
     method: "POST",
     headers: {
         "Content-Type": "application/json",
@@ -954,78 +1023,6 @@ let response = await fetch(API_URL + "/api/chat", {
     })
 });
 
-// Եթե զրույցը սերվերում գոյություն չունի՝ ստեղծում ենք նորը։
-if (response.status === 404) {
-    const errorText = await response.text();
-
-    let errorData = null;
-
-    try {
-        errorData = errorText ? JSON.parse(errorText) : null;
-    } catch {
-        throw new Error("SERVER_INVALID_JSON");
-    }
-
-    if (errorData?.error !== "CHAT_NOT_FOUND") {
-        throw new Error(
-            errorData?.error || "ZENIX CHAT ERROR"
-        );
-    }
-
-    // Ստեղծում ենք նոր զրույց սերվերում։
-    const createResponse = await fetch(API_URL + "/api/chats", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + token
-        }
-    });
-
-    if (createResponse.status === 401) {
-        logoutUser();
-        return;
-    }
-
-    const createText = await createResponse.text();
-
-    let createData = null;
-
-    try {
-        createData = createText
-            ? JSON.parse(createText)
-            : null;
-    } catch {
-        throw new Error("SERVER_INVALID_JSON");
-    }
-
-    if (
-        !createResponse.ok ||
-        !createData?.success ||
-        !createData?.chat?.id
-    ) {
-        throw new Error(
-            createData?.error || "CHAT_CREATE_FAILED"
-        );
-    }
-
-    // Պահպանում ենք սերվերի ստեղծած իրական ID-ն։
-    sessionId = createData.chat.id;
-
-    localStorage.setItem("zenix_session", sessionId);
-
-    // Կրկին ուղարկում ենք նույն հաղորդագրությունը։
-    response = await fetch(API_URL + "/api/chat", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + token
-        },
-        body: JSON.stringify({
-            sessionId,
-            history: requestHistory
-        })
-    });
-}
 
 
         if (response.status === 401) {
@@ -1071,15 +1068,15 @@ if (response.status === 404) {
             text: data.reply
         });
 
-        // Ցուցադրում ենք հաղորդագրությունները։
-        addMessage(text, "user");
-        addMessage(data.reply, "bot");
-
-        // Մաքրում ենք դաշտը միայն այն դեպքում,
-        // եթե օգտատերը նոր տեքստ չի մուտքագրել։
-        if (input.value.trim() === text) {
-            input.value = "";
+        // Պահում ենք միայն վերջին 20 գրառումը՝ հիշողության աճը սահմանափակելու համար։
+        // Ամբողջ տեսանելի զրույցը մնում է messages տարրում։
+        if (history.length > 20) {
+            history = history.slice(-20);
         }
+
+        // Օգտատիրոջ հաղորդագրությունն արդեն ցուցադրված է։
+        // Այստեղ ավելացնում ենք միայն ZENIX-ի պատասխանը։
+        addMessage(data.reply, "bot");
 
         robotTalk();
 
@@ -1137,9 +1134,40 @@ if (input) {
 }
 
 
-// ==========================================
-// MICROPHONE
-// ==========================================
+function updateVoiceButton(isRecording) {
+    if (!voiceBtn) return;
+
+    const language = String(
+        window.ZENIX_LANGUAGE?.getCurrentLanguage?.() || "hy"
+    ).slice(0, 2).toLowerCase();
+
+    const labels = {
+        hy: {
+            microphone: "Խոսափող",
+            stop: "Դադարեցնել ձայնագրությունը"
+        },
+        en: {
+            microphone: "Microphone",
+            stop: "Stop recording"
+        },
+        ru: {
+            microphone: "Микрофон",
+            stop: "Остановить запись"
+        }
+    };
+
+    const currentLabels = labels[language] || labels.hy;
+
+    voiceBtn.setAttribute(
+        "aria-label",
+        isRecording ? currentLabels.stop : currentLabels.microphone
+    );
+
+    voiceBtn.setAttribute("aria-pressed", String(Boolean(isRecording)));
+
+    voiceBtn.classList.toggle("listening", Boolean(isRecording));
+}
+
 
 // ==========================================
 // MICROPHONE
@@ -1203,11 +1231,39 @@ async function startListening() {
         mediaRecorder = recorder;
 
         let recordingFailed = false;
+        let recordedBytes = 0;
+        let sizeLimitReached = false;
 
         recorder.ondataavailable = event => {
-            if (event.data && event.data.size > 0) {
-                recordedChunks.push(event.data);
+            const chunk = event.data;
+
+            if (!chunk || chunk.size <= 0 || recordingFailed) {
+                return;
             }
+
+            if (recordedBytes + chunk.size > MAX_VOICE_AUDIO_BYTES) {
+                recordingFailed = true;
+
+                if (!sizeLimitReached) {
+                    sizeLimitReached = true;
+                    addMessage(
+                        "Ձայնագրությունը չափազանց մեծ է։ Խնդրում եմ ուղարկիր ավելի կարճ ձայնային հաղորդագրություն։"
+                    );
+                }
+
+                if (recorder.state !== "inactive") {
+                    try {
+                        recorder.stop();
+                    } catch (stopError) {
+                        console.warn("ZENIX AUDIO LIMIT STOP ERROR:", stopError);
+                    }
+                }
+
+                return;
+            }
+
+            recordedBytes += chunk.size;
+            recordedChunks.push(chunk);
         };
 
         recorder.onerror = event => {
@@ -1224,9 +1280,12 @@ async function startListening() {
         };
 
         recorder.onstop = async () => {
-            const audioBlob = new Blob(recordedChunks, {
-                type: recorder.mimeType || "audio/webm"
-            });
+            // Սահմանաչափի/սխալի դեպքում չենք ստեղծում լրացուցիչ մեծ Blob։
+            const audioBlob = recordingFailed
+                ? null
+                : new Blob(recordedChunks, {
+                    type: recorder.mimeType || "audio/webm"
+                });
 
             recordedChunks = [];
 
@@ -1238,12 +1297,9 @@ async function startListening() {
 
             listening = false;
 
-            if (voiceBtn) {
-                voiceBtn.textContent = "🎤";
-                voiceBtn.classList.remove("listening");
-            }
+        updateVoiceButton(false);
 
-            if (!recordingFailed && audioBlob.size > 0) {
+            if (!recordingFailed && audioBlob && audioBlob.size > 0) {
                 await sendAudioForTranscription(
                     audioBlob,
                     audioBlob.type
@@ -1251,14 +1307,11 @@ async function startListening() {
             }
         };
 
-        recorder.start();
+        // Պարբերական փոքր կտորները թույլ են տալիս վերահսկել հիշողության օգտագործումը։
+        recorder.start(1000);
 
         listening = true;
-
-        if (voiceBtn) {
-            voiceBtn.textContent = "⏹️";
-            voiceBtn.classList.add("listening");
-        }
+updateVoiceButton(true);
 
     } catch (error) {
         console.error("START RECORDING ERROR:", error);
@@ -1271,6 +1324,7 @@ async function startListening() {
             mediaRecorder = null;
         }
 
+        recordedChunks = [];
         listening = false;
 
         if (voiceBtn) {
@@ -1354,6 +1408,13 @@ if (voiceBtn) {
 async function sendAudioForTranscription(blob, mimeType) {
     if (!blob || !blob.size) {
         addMessage("Ձայնագրությունը դատարկ է։ Խնդրում եմ կրկին փորձիր։");
+        return;
+    }
+
+    if (blob.size > MAX_VOICE_AUDIO_BYTES) {
+        addMessage(
+            "Ձայնագրությունը չափազանց մեծ է։ Խնդրում եմ ուղարկիր ավելի կարճ ձայնային հաղորդագրություն։"
+        );
         return;
     }
 
@@ -1456,17 +1517,7 @@ async function sendAudioForTranscription(blob, mimeType) {
 
 // MICROPHONE BUTTON
 
-if (voiceBtn) {
-    voiceBtn.type = "button";
-
-    voiceBtn.addEventListener("click", () => {
-        if (listening) {
-            stopListening();
-        } else {
-            startListening();
-        }
-    });
-}
+// Խոսափողի կրկնվող listener-ը հեռացված է։
 
 
 // ==========================================
@@ -1489,23 +1540,24 @@ waveRobot();
         home: document.getElementById("homePage"),
         chats: document.getElementById("chatsPage"),
         favorites: document.getElementById("favoritesPage"),
-        settings: document.getElementById("settingsPanel")
+        settings: document.getElementById("settingsPanel"),
+        about: document.getElementById("aboutPage"),
     };
 
     const titleKeys = {
         home: "interface.title",
         chats: "navigation.chats",
         favorites: "navigation.favorites",
-        settings: "interface.settings"
+        settings: "interface.settings",
+        about: "navigation.about",
     };
-
-    const fallbackTitles = {
-        home: "ФІХЎЦЂХ« ХЈХЎХ¬ХёЦ‚ХЅХї ZENIX",
-        chats: "Ф¶ЦЂХёЦ‚ХµЦЃХ¶ХҐЦЂ",
-        favorites: "ХЌХ«ЦЂХѕХЎХ®Х¶ХҐЦЂ",
-        settings: "ФїХЎЦЂХЈХЎХѕХёЦЂХёЦ‚ХґХ¶ХҐЦЂ"
-    };
-
+const fallbackTitles = {
+    home: "Բարի գալուստ ZENIX",
+    chats: "Զրույցներ",
+    favorites: "Սիրվածներ",
+    settings: "Կարգավորումներ",
+    about: "Մեր մասին"
+};
     const title = document.getElementById("pageTitle");
 
     const buttons = document.querySelectorAll(
@@ -1618,51 +1670,69 @@ waveRobot();
         }
     }
 
-    function applyPageTranslations() {
-        const translate = window.ZENIX_T;
+function applyPageTranslations() {
+    const translate = window.ZENIX_T;
 
-        if (typeof translate !== "function") return;
+    if (typeof translate !== "function") return;
 
-        document.querySelectorAll("[data-i18n]").forEach(element => {
-            const key = element.getAttribute("data-i18n");
+    document.querySelectorAll("[data-i18n]").forEach(element => {
+        const key = element.getAttribute("data-i18n");
+        const translated = translate(key, "");
 
-            const translated = translate(key, "");
+        if (!translated) return;
 
-            if (translated) {
-                element.textContent = translated;
+        // Պահպանում ենք ուղարկելու և խոսափողի կոճակների պատկերակները։
+        if (
+            element.id === "sendBtn" ||
+            element.id === "voiceBtn"
+        ) {
+            element.setAttribute("aria-label", translated);
+            return;
+        }
+
+        if (element.classList.contains("button-label")) {
+            const button = element.closest("button");
+
+            if (button) {
+                button.setAttribute("aria-label", translated);
             }
-        });
 
-        document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
-            const key = element.getAttribute("data-i18n-placeholder");
+            return;
+        }
 
-            const translated = translate(key, "");
+        // Թարմացնում ենք տեսանելի տեքստը։
+        element.textContent = translated;
+    });
 
-            if (translated) {
-                element.placeholder = translated;
-            }
-        });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+        const key = element.getAttribute("data-i18n-placeholder");
+        const translated = translate(key, "");
 
-        document.querySelectorAll("[data-i18n-title]").forEach(element => {
-            const key = element.getAttribute("data-i18n-title");
+        if (translated) {
+            element.placeholder = translated;
+        }
+    });
 
-            const translated = translate(key, "");
+    document.querySelectorAll("[data-i18n-title]").forEach(element => {
+        const key = element.getAttribute("data-i18n-title");
+        const translated = translate(key, "");
 
-            if (translated) {
-                element.title = translated;
-            }
-        });
+        if (translated) {
+            element.title = translated;
+        }
+    });
 
-        document.documentElement.lang =
-            window.ZENIX_LANGUAGE.getCurrentLanguage();
+    document.documentElement.lang =
+        window.ZENIX_LANGUAGE.getCurrentLanguage();
 
-        const language = window.ZENIX_LANGUAGE.getLanguage();
+    const language = window.ZENIX_LANGUAGE.getLanguage();
 
-        document.documentElement.dir =
-            language?.direction || "ltr";
+    document.documentElement.dir =
+        language?.direction || "ltr";
 
-        window.ZENIX_NAVIGATION?.updatePageTitle();
-    }
+    window.ZENIX_NAVIGATION?.updatePageTitle();
+}
+
 
     function changeLanguage(code) {
         try {
@@ -1718,94 +1788,1170 @@ waveRobot();
 (function initZenixMobilePanels() {
     "use strict";
 
-    const menuBtn = document.getElementById("mobileMenuBtn");
-    const statusBtn = document.getElementById("mobileStatusBtn");
-    const overlay = document.getElementById("mobileOverlay");
+    function initializeMobilePanels() {
+        const menuBtn = document.getElementById("mobileMenuBtn");
+        const statusBtn = document.getElementById("mobileStatusBtn");
+        const overlay = document.getElementById("mobileOverlay");
 
-    const sidebar = document.querySelector(".sidebar");
-    const rightbar = document.querySelector(".rightbar");
+        const sidebar = document.querySelector(".sidebar");
+        const rightbar = document.querySelector(".rightbar");
 
-    if (!menuBtn || !statusBtn || !overlay || !sidebar || !rightbar) {
-        console.warn("ZENIX MOBILE PANELS: Required elements not found");
+        // Ձախ մենյուն այլևս կախված չէ աջ վահանակից։
+        if (!menuBtn || !sidebar) {
+            console.error("ZENIX: Mobile menu elements not found");
+            return;
+        }
+
+        function closePanels() {
+            document.body.classList.remove(
+                "zenix-left-open",
+                "zenix-right-open"
+            );
+
+            menuBtn.setAttribute("aria-expanded", "false");
+
+            statusBtn?.setAttribute("aria-expanded", "false");
+            overlay?.setAttribute("aria-hidden", "true");
+        }
+
+        function openLeftPanel() {
+            closePanels();
+
+            document.body.classList.add("zenix-left-open");
+
+            menuBtn.setAttribute("aria-expanded", "true");
+            overlay?.setAttribute("aria-hidden", "false");
+        }
+
+        menuBtn.addEventListener("click", function(event) {
+            event.preventDefault();
+
+            const isOpen = document.body.classList.contains(
+                "zenix-left-open"
+            );
+
+            if (isOpen) {
+                closePanels();
+            } else {
+                openLeftPanel();
+            }
+        });
+
+        // Աջ վահանակը միացվում է անկախ։
+        if (statusBtn && rightbar) {
+            statusBtn.addEventListener("click", function(event) {
+                event.preventDefault();
+
+                const isOpen = document.body.classList.contains(
+                    "zenix-right-open"
+                );
+
+                if (isOpen) {
+                    closePanels();
+                } else {
+                    closePanels();
+
+                    document.body.classList.add("zenix-right-open");
+
+                    statusBtn.setAttribute("aria-expanded", "true");
+                    overlay?.setAttribute("aria-hidden", "false");
+                }
+            });
+        }
+
+        overlay?.addEventListener("click", closePanels);
+
+        sidebar.addEventListener("click", function(event) {
+            const pageButton = event.target.closest(
+                "nav button[data-page]"
+            );
+
+            if (pageButton) {
+                closePanels();
+            }
+        });
+
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape") {
+                closePanels();
+            }
+        });
+
+        window.addEventListener("resize", function() {
+            if (window.innerWidth > 750) {
+                closePanels();
+            }
+        });
+
+        console.log("ZENIX MOBILE PANELS CONNECTED");
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeMobilePanels,
+            { once: true }
+        );
+    } else {
+        initializeMobilePanels();
+    }
+
+})();
+
+
+
+/* ==========================================
+   ZENIX CHAT MANAGEMENT SYSTEM
+========================================== */
+
+(function initZenixChatManager() {
+    "use strict";
+
+    if (!newChatBtn || !chatList || !chatEmptyState) {
+        console.error("ZENIX CHAT MANAGER: Required elements missing");
         return;
     }
 
-    function closePanels() {
-        document.body.classList.remove(
-            "zenix-left-open",
-            "zenix-right-open"
+    let userChats = [];
+const favoritesListContainer = document.querySelector(
+    "#favoritesPage .favorites-list-container"
+);
+
+const favoritesEmptyState = favoritesListContainer
+    ? favoritesListContainer.querySelector(".favorite-empty-state")
+    : null;
+
+const favoritesSearchInput = document.querySelector(
+    '#favoritesPage input[type="search"]'
+);
+    // Զրույցների ցուցակի առանձին կոնտեյներ։
+    const chatItemsContainer = document.createElement("div");
+    chatItemsContainer.className = "zenix-chat-items";
+    chatItemsContainer.style.width = "100%";
+
+    chatList.appendChild(chatItemsContainer);
+
+    async function readApiResponse(response) {
+        const responseText = await response.text();
+
+        try {
+            return responseText
+                ? JSON.parse(responseText)
+                : null;
+        } catch {
+            throw new Error("SERVER_INVALID_JSON");
+        }
+    }
+
+    function saveSessionId(id) {
+        if (
+            typeof id !== "string" ||
+            !SESSION_ID_PATTERN.test(id)
+        ) {
+            throw new Error("INVALID_SESSION_ID");
+        }
+
+        sessionId = id;
+
+        try {
+            localStorage.setItem("zenix_session", id);
+        } catch (error) {
+            console.warn("SESSION STORAGE ERROR:", error);
+        }
+    }
+
+    function formatChatDate(value) {
+        const timestamp = Date.parse(value);
+
+        if (!Number.isFinite(timestamp)) {
+            return "";
+        }
+
+        return new Date(timestamp).toLocaleString();
+    }
+
+    // ==========================================
+    // RENDER USER CHATS
+    // ==========================================
+
+   // ==========================================
+// ZENIX CHAT ITEM
+// ==========================================
+
+
+function createChatListItem(chat) {
+    const item = document.createElement("div");
+
+    item.className = "zenix-chat-item";
+    item.dataset.chatId = chat.id;
+
+    item.classList.toggle(
+        "active",
+        chat.id === sessionId
+    );
+
+    const openButton = document.createElement("button");
+
+    openButton.type = "button";
+    openButton.className = "zenix-chat-open";
+    openButton.dataset.chatAction = "open";
+    openButton.setAttribute(
+        "aria-label",
+        "Բացել զրույցը " + chat.title
+    );
+
+    const title = document.createElement("span");
+
+    title.className = "zenix-chat-item-title";
+    title.textContent = chat.title;
+
+    const date = document.createElement("small");
+
+    date.className = "zenix-chat-item-date";
+    date.textContent = formatChatDate(chat.updatedAt);
+
+    openButton.appendChild(title);
+    openButton.appendChild(date);
+
+    const actions = document.createElement("div");
+    actions.className = "zenix-chat-actions";
+
+    // FAVORITE BUTTON
+
+    const favoriteButton = document.createElement("button");
+
+    favoriteButton.type = "button";
+    favoriteButton.className =
+        "zenix-chat-action zenix-chat-favorite";
+    favoriteButton.dataset.chatAction = "favorite";
+
+    favoriteButton.textContent =
+        chat.favorite === true ? "★" : "☆";
+
+    favoriteButton.title =
+        chat.favorite === true
+            ? "Հեռացնել սիրվածներից"
+            : "Ավելացնել սիրվածների մեջ";
+
+    favoriteButton.setAttribute(
+        "aria-label",
+        favoriteButton.title
+    );
+
+    favoriteButton.classList.toggle(
+        "is-favorite",
+        chat.favorite === true
+    );
+
+    // RENAME BUTTON
+
+    const renameButton = document.createElement("button");
+
+    renameButton.type = "button";
+    renameButton.className =
+        "zenix-chat-action zenix-chat-rename";
+    renameButton.dataset.chatAction = "rename";
+
+    renameButton.textContent = "✎";
+    renameButton.title = "Փոխել զրույցի անունը";
+
+    renameButton.setAttribute(
+        "aria-label",
+        "Փոխել զրույցի անունը"
+    );
+
+    // DELETE BUTTON
+
+    const deleteButton = document.createElement("button");
+
+    deleteButton.type = "button";
+    deleteButton.className =
+        "zenix-chat-action zenix-chat-delete";
+    deleteButton.dataset.chatAction = "delete";
+
+    deleteButton.textContent = "🗑️";
+    deleteButton.title = "Ջնջել զրույցը";
+
+    deleteButton.setAttribute(
+        "aria-label",
+        "Ջնջել զրույցը"
+    );
+
+    actions.appendChild(favoriteButton);
+    actions.appendChild(renameButton);
+    actions.appendChild(deleteButton);
+
+    item.appendChild(openButton);
+    item.appendChild(actions);
+
+    return item;
+}
+
+// ==========================================
+// RENDER USER CHATS
+// ==========================================
+
+function renderUserChats() {
+    chatItemsContainer.replaceChildren();
+
+    const searchText = chatSearchInput
+        ? chatSearchInput.value.trim().toLocaleLowerCase()
+        : "";
+
+    const filteredChats = userChats.filter(chat =>
+        chat.title.toLocaleLowerCase().includes(searchText)
+    );
+
+    if (userChats.length === 0) {
+        chatEmptyState.hidden = false;
+        chatItemsContainer.hidden = true;
+        return;
+    }
+
+    chatEmptyState.hidden = true;
+    chatItemsContainer.hidden = false;
+
+    if (filteredChats.length === 0) {
+        const emptySearch = document.createElement("p");
+
+        emptySearch.className = "zenix-chat-no-results";
+        emptySearch.textContent = "Համապատասխան զրույց չի գտնվել։";
+
+        chatItemsContainer.appendChild(emptySearch);
+        return;
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    filteredChats.forEach(chat => {
+        fragment.appendChild(createChatListItem(chat));
+    });
+
+    chatItemsContainer.appendChild(fragment);
+}
+
+
+// ==========================================
+// RENDER FAVORITE CHATS
+// ==========================================
+
+function renderFavorites() {
+    if (!favoritesListContainer) return;
+
+    favoritesListContainer.replaceChildren();
+
+    const favorites = userChats.filter(
+        chat => chat.favorite === true
+    );
+
+    if (favorites.length === 0) {
+        favoritesListContainer.classList.remove(
+            "zenix-favorites-has-items"
         );
 
-        menuBtn.setAttribute("aria-expanded", "false");
-        statusBtn.setAttribute("aria-expanded", "false");
-        overlay.setAttribute("aria-hidden", "true");
-    }
-
-    function openLeftPanel() {
-        closePanels();
-
-        document.body.classList.add("zenix-left-open");
-
-        menuBtn.setAttribute("aria-expanded", "true");
-        overlay.setAttribute("aria-hidden", "false");
-    }
-
-    function openRightPanel() {
-        closePanels();
-
-        document.body.classList.add("zenix-right-open");
-
-        statusBtn.setAttribute("aria-expanded", "true");
-        overlay.setAttribute("aria-hidden", "false");
-    }
-
-    menuBtn.addEventListener("click", () => {
-        const isOpen = document.body.classList.contains("zenix-left-open");
-
-        if (isOpen) {
-            closePanels();
-        } else {
-            openLeftPanel();
+        if (favoritesEmptyState) {
+            favoritesListContainer.appendChild(
+                favoritesEmptyState
+            );
         }
+
+        return;
+    }
+
+    favoritesListContainer.classList.add(
+        "zenix-favorites-has-items"
+    );
+
+    const searchText = favoritesSearchInput
+        ? favoritesSearchInput.value.trim().toLocaleLowerCase()
+        : "";
+
+    const filteredFavorites = favorites.filter(chat =>
+        chat.title.toLocaleLowerCase().includes(searchText)
+    );
+
+    if (filteredFavorites.length === 0) {
+        const emptySearch = document.createElement("p");
+
+        emptySearch.className = "zenix-chat-no-results";
+        emptySearch.textContent = "Սիրվածներում համապատասխան զրույց չի գտնվել։";
+
+        favoritesListContainer.appendChild(emptySearch);
+        return;
+    }
+
+    const favoriteItems = document.createElement("div");
+
+    favoriteItems.className = "zenix-favorite-items";
+
+    const fragment = document.createDocumentFragment();
+
+    filteredFavorites.forEach(chat => {
+        fragment.appendChild(createChatListItem(chat));
     });
 
-    statusBtn.addEventListener("click", () => {
-        const isOpen = document.body.classList.contains("zenix-right-open");
+    favoriteItems.appendChild(fragment);
+    favoritesListContainer.appendChild(favoriteItems);
+}
 
-        if (isOpen) {
-            closePanels();
-        } else {
-            openRightPanel();
-        }
-    });
 
-    overlay.addEventListener("click", closePanels);
+// ==========================================
+// UPDATE CHAT FAVORITE
+// ==========================================
 
-    // Х„ХҐХ¶ХµХёЦ‚Х«ЦЃ Х§Х» ХЁХ¶ХїЦЂХҐХ¬ХёЦ‚ЦЃ Х°ХҐХїХё ЦѓХЎХЇХёЦ‚Хґ ХҐХ¶Ц„ ХѕХЎХ°ХЎХ¶ХЎХЇХЁ
-    sidebar.addEventListener("click", event => {
-        const pageButton = event.target.closest(
-            "nav button[data-page]"
+async function updateChatFavorite(chatId, favorite, button) {
+    if (button) button.disabled = true;
+
+    try {
+        const token = getAuthToken();
+
+        const response = await fetch(
+            API_URL + "/api/chats/" +
+            encodeURIComponent(chatId) +
+            "/favorite",
+            {
+                method: "PATCH",
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ favorite })
+            }
         );
 
-        if (pageButton) {
-            closePanels();
+        if (response.status === 401) {
+            logoutUser();
+            return;
         }
+
+        const data = await readApiResponse(response);
+
+        if (!response.ok || !data?.success) {
+            throw new Error(
+                data?.error || "FAVORITE_UPDATE_FAILED"
+            );
+        }
+
+        await loadUserChats();
+
+    } catch (error) {
+        console.error(
+            "ZENIX UPDATE FAVORITE ERROR:",
+            error
+        );
+
+        window.alert("Չհաջողվեց փոխել սիրվածների կարգավիճակը։");
+
+    } finally {
+        if (button) button.disabled = false;
+    }
+}
+// ==========================================
+// ZENIX — RENAME USER CHAT
+// ==========================================
+
+async function renameUserChat(chatId, button) {
+    if (busy) return;
+
+    const chat = userChats.find(
+        item => item.id === chatId
+    );
+
+    if (!chat) {
+        window.alert("Զրույցը չի գտնվել։");
+        return;
+    }
+
+    const enteredTitle = window.prompt(
+        "Մուտքագրիր զրույցի նոր անունը։",
+        chat.title
+    );
+
+    if (enteredTitle === null) return;
+
+    const title = enteredTitle
+        .trim()
+        .replace(/\s+/g, " ");
+
+    if (!title) {
+        window.alert("Զրույցի անունը չի կարող դատարկ լինել։");
+        return;
+    }
+
+    if (title.length > 100) {
+        window.alert("Զրույցի անունը կարող է պարունակել առավելագույնը 100 նիշ։");
+        return;
+    }
+
+    if (title === chat.title) return;
+
+    if (button) button.disabled = true;
+
+    try {
+        const token = getAuthToken();
+
+        const response = await fetch(
+            API_URL + "/api/chats/" +
+            encodeURIComponent(chatId) +
+            "/title",
+            {
+                method: "PATCH",
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    title
+                })
+            }
+        );
+
+        if (response.status === 401) {
+            logoutUser();
+            return;
+        }
+
+        const data = await readApiResponse(response);
+
+        if (!response.ok || !data?.success) {
+            throw new Error(
+                data?.error || "CHAT_TITLE_UPDATE_FAILED"
+            );
+        }
+
+        await loadUserChats();
+
+    } catch (error) {
+        console.error(
+            "ZENIX RENAME CHAT ERROR:",
+            error
+        );
+
+        window.alert("Չհաջողվեց փոխել զրույցի անունը։");
+
+    } finally {
+        if (button) button.disabled = false;
+    }
+}
+
+// ==========================================
+// DELETE USER CHAT
+// ==========================================
+
+async function deleteUserChat(chatId, button) {
+    if (busy) return;
+
+    const confirmed = window.confirm(
+        "Վստա՞հ ես, որ ցանկանում ես ջնջել այս զրույցը։"
+    );
+
+    if (!confirmed) return;
+
+    if (button) button.disabled = true;
+
+    try {
+        const token = getAuthToken();
+
+        const wasActiveChat = sessionId === chatId;
+
+        const response = await fetch(
+            API_URL + "/api/chats/" + encodeURIComponent(chatId),
+            {
+                method: "DELETE",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        if (response.status === 401) {
+            logoutUser();
+            return;
+        }
+
+        const data = await readApiResponse(response);
+
+        if (!response.ok || !data?.success) {
+            throw new Error(
+                data?.error || "CHAT_DELETE_FAILED"
+            );
+        }
+
+        // Եթե ջնջվել է բաց զրույցը,
+        // ստեղծում ենք նոր ժամանակավոր Session ID։
+
+        if (wasActiveChat) {
+            saveSessionId(makeSessionId());
+
+            history = [];
+
+            if (messages) {
+                messages.replaceChildren();
+            }
+
+            window.ZENIX_NAVIGATION?.openPage("home");
+        }
+
+        await loadUserChats();
+
+    } catch (error) {
+        console.error(
+            "ZENIX DELETE CHAT ERROR:",
+            error
+        );
+
+        window.alert("Չհաջողվեց ջնջել զրույցը։");
+
+    } finally {
+        if (button) button.disabled = false;
+    }
+}
+
+    // ==========================================
+    // LOAD USER CHATS
+    // ==========================================
+
+    async function loadUserChats() {
+        let token;
+
+        try {
+            token = getAuthToken();
+        } catch (error) {
+            logoutUser();
+            return;
+        }
+
+        const response = await fetch(
+            API_URL + "/api/chats",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        if (response.status === 401) {
+            logoutUser();
+            return;
+        }
+
+        const data = await readApiResponse(response);
+
+        if (
+            !response.ok ||
+            !data?.success ||
+            !Array.isArray(data.chats)
+        ) {
+            throw new Error(
+                data?.error || "CHATS_LOAD_FAILED"
+            );
+        }
+
+        userChats = data.chats.filter(chat =>
+            chat &&
+            typeof chat === "object" &&
+            typeof chat.id === "string" &&
+            SESSION_ID_PATTERN.test(chat.id) &&
+            typeof chat.title === "string"
+        );
+        renderUserChats();
+        renderFavorites();
+    }
+
+    // ==========================================
+    // OPEN EXISTING CHAT
+    // ==========================================
+
+    async function openUserChat(chatId) {
+        if (busy) return;
+
+        try {
+            if (
+                typeof chatId !== "string" ||
+                !SESSION_ID_PATTERN.test(chatId)
+            ) {
+                throw new Error("INVALID_CHAT_ID");
+            }
+
+            const token = getAuthToken();
+
+            const response = await fetch(
+                API_URL + "/api/chats/" + encodeURIComponent(chatId),
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                }
+            );
+if (response.status === 404) {
+    return;
+}
+            if (response.status === 401) {
+                logoutUser();
+                return;
+            }
+
+            const data = await readApiResponse(response);
+
+            if (
+                !response.ok ||
+                !data?.success ||
+                !Array.isArray(data.history)
+            ) {
+                throw new Error(
+                    data?.error || "CHAT_LOAD_FAILED"
+                );
+            }
+
+            saveSessionId(chatId);
+
+            // Ամբողջ պատմությունը պահում ենք ցուցադրման համար,
+            // իսկ հարցումների համատեքստում օգտագործում ենք վերջին 20 գրառումը։
+            const validHistory = data.history.filter(item =>
+                item &&
+                typeof item === "object" &&
+                !Array.isArray(item) &&
+                ["user", "assistant"].includes(item.role) &&
+                typeof item.text === "string" &&
+                item.text.trim()
+            );
+
+            history = validHistory.slice(-20);
+
+            if (messages) {
+                const fragment = document.createDocumentFragment();
+
+                validHistory.forEach(item => {
+                    fragment.appendChild(
+                        createMessageElement(
+                            item.text,
+                            item.role === "user" ? "user" : "bot"
+                        )
+                    );
+                });
+
+                messages.replaceChildren(fragment);
+                messages.scrollTop = messages.scrollHeight;
+            }
+
+            renderUserChats();
+
+            window.ZENIX_NAVIGATION?.openPage("home");
+
+        } catch (error) {
+            console.error("ZENIX OPEN CHAT ERROR:", error);
+        }
+    }
+
+    // ==========================================
+    // CREATE NEW CHAT
+    // ==========================================
+
+    async function createNewChat() {
+        if (busy) return;
+
+        newChatBtn.disabled = true;
+
+        try {
+            const token = getAuthToken();
+
+            const response = await fetch(
+                API_URL + "/api/chats",
+                {
+                    method: "POST",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                }
+            );
+
+            if (response.status === 401) {
+                logoutUser();
+                return;
+            }
+
+            const data = await readApiResponse(response);
+
+            if (
+                !response.ok ||
+                !data?.success ||
+                !data.chat?.id ||
+                !SESSION_ID_PATTERN.test(data.chat.id)
+            ) {
+                throw new Error(
+                    data?.error || "CHAT_CREATE_FAILED"
+                );
+            }
+
+            saveSessionId(data.chat.id);
+
+            history = [];
+
+            if (messages) {
+                messages.replaceChildren();
+            }
+
+            // Թարմացնում ենք ցանկը։
+            // Նոր դատարկ զրույցը կարող է դեռ պահպանված չլինել։
+            try {
+                await loadUserChats();
+            } catch (error) {
+                console.warn(
+                    "ZENIX CHAT LIST REFRESH ERROR:",
+                    error.message
+                );
+            }
+
+            window.ZENIX_NAVIGATION?.openPage("home");
+
+        } catch (error) {
+            console.error("ZENIX NEW CHAT ERROR:", error);
+
+        } finally {
+            newChatBtn.disabled = false;
+        }
+    }
+
+    // ==========================================
+    // EVENT CONNECTIONS
+    // ==========================================
+
+    // Մեկ listener-ը սպասարկում է ցուցակի բոլոր զրույցների գործողությունները։
+    function handleChatItemAction(event) {
+        const actionButton = event.target?.closest?.("button[data-chat-action]");
+        if (!actionButton) return;
+
+        const item = actionButton.closest(".zenix-chat-item");
+        if (!item) return;
+
+        const chatId = item.dataset.chatId;
+        if (!chatId || !SESSION_ID_PATTERN.test(chatId)) return;
+
+        switch (actionButton.dataset.chatAction) {
+            case "open":
+                openUserChat(chatId);
+                break;
+
+            case "favorite": {
+                const chat = userChats.find(entry => entry.id === chatId);
+                if (chat) {
+                    updateChatFavorite(
+                        chatId,
+                        chat.favorite !== true,
+                        actionButton
+                    );
+                }
+                break;
+            }
+
+            case "rename":
+                renameUserChat(chatId, actionButton);
+                break;
+
+            case "delete":
+                deleteUserChat(chatId, actionButton);
+                break;
+        }
+    }
+
+    chatItemsContainer.addEventListener("click", handleChatItemAction);
+    favoritesListContainer?.addEventListener("click", handleChatItemAction);
+
+    newChatBtn.addEventListener("click", createNewChat);
+if (favoritesSearchInput) {
+    favoritesSearchInput.addEventListener(
+        "input",
+        renderFavorites
+    );
+}
+
+document.querySelectorAll(
+    '.sidebar nav button[data-page="favorites"]'
+).forEach(button => {
+    button.addEventListener("click", () => {
+        loadUserChats().catch(error => {
+            console.error(
+                "ZENIX FAVORITES LOAD ERROR:",
+                error
+            );
+        });
+    });
+});
+    if (chatSearchInput) {
+        chatSearchInput.addEventListener(
+            "input",
+            renderUserChats
+        );
+    }
+
+    document.querySelectorAll(
+        '.sidebar nav button[data-page="chats"]'
+    ).forEach(button => {
+        button.addEventListener("click", () => {
+            loadUserChats().catch(error => {
+                console.error(
+                    "ZENIX CHAT LIST ERROR:",
+                    error
+                );
+            });
+        });
+    });
+// Վերականգնում ենք պահպանված զրույցները։
+(async () => {
+    try {
+        await loadUserChats();
+
+        // Բացում ենք միայն այն զրույցը,
+        // որն արդեն պահպանված է սերվերում։
+        const activeChatExists = userChats.some(
+            chat => chat.id === sessionId
+        );
+
+        if (activeChatExists) {
+            await openUserChat(sessionId);
+        }
+
+    } catch (error) {
+        console.error(
+            "ZENIX CHAT RESTORE ERROR:",
+            error
+        );
+    }
+})();
+    console.log("ZENIX CHAT MANAGEMENT CONNECTED");
+
+})();
+// ==========================================
+// ZENIX APPEARANCE SETTINGS
+// DARK MODE + NEON EFFECTS
+// ==========================================
+
+(function initZenixAppearanceSettings() {
+    "use strict";
+
+    const darkModeToggle =
+        document.getElementById("darkModeToggle");
+
+    const neonEffectsToggle =
+        document.getElementById("neonEffectsToggle");
+
+    const darkModeStatus =
+        document.getElementById("darkModeStatus");
+
+    const neonEffectsStatus =
+        document.getElementById("neonEffectsStatus");
+
+    if (
+        !darkModeToggle ||
+        !neonEffectsToggle ||
+        !darkModeStatus ||
+        !neonEffectsStatus
+    ) {
+        console.error(
+            "ZENIX APPEARANCE SETTINGS: Elements missing"
+        );
+        return;
+    }
+
+    const STORAGE_KEYS = {
+        darkMode: "zenix_dark_mode",
+        neonEffects: "zenix_neon_effects"
+    };
+
+    function readSetting(key, defaultValue) {
+        try {
+            const value = localStorage.getItem(key);
+
+            if (value === "true") return true;
+            if (value === "false") return false;
+
+            return defaultValue;
+
+        } catch (error) {
+            console.warn(
+                "ZENIX SETTINGS READ ERROR:",
+                error
+            );
+
+            return defaultValue;
+        }
+    }
+
+    function saveSetting(key, value) {
+        try {
+            localStorage.setItem(
+                key,
+                value ? "true" : "false"
+            );
+
+        } catch (error) {
+            console.warn(
+                "ZENIX SETTINGS SAVE ERROR:",
+                error
+            );
+        }
+    }
+
+    const settings = {
+        darkMode: readSetting(
+            STORAGE_KEYS.darkMode,
+            true
+        ),
+
+        neonEffects: readSetting(
+            STORAGE_KEYS.neonEffects,
+            true
+        )
+    };
+
+    const translations = {
+        hy: {
+            active: "Ակտիվ",
+            inactive: "Անջատված",
+            darkMode: "Մուգ թեմա",
+            neon: "Նեոնային էֆեկտներ"
+        },
+
+        en: {
+            active: "Active",
+            inactive: "Off",
+            darkMode: "Dark mode",
+            neon: "Neon effects"
+        },
+
+        ru: {
+            active: "Активно",
+            inactive: "Выключено",
+            darkMode: "Тёмная тема",
+            neon: "Неоновые эффекты"
+        }
+    };
+
+    function getLabels() {
+        const language =
+            window.ZENIX_LANGUAGE?.getCurrentLanguage?.() ||
+            document.documentElement.lang ||
+            "hy";
+
+        return translations[language] || translations.hy;
+    }
+
+    function updateToggle(
+        button,
+        status,
+        enabled,
+        label,
+        labels
+    ) {
+        button.setAttribute(
+            "aria-checked",
+            String(enabled)
+        );
+
+        button.setAttribute(
+            "aria-label",
+            label
+        );
+
+        button.title =
+            label + ": " +
+            (enabled ? labels.active : labels.inactive);
+
+        button.classList.toggle(
+            "is-on",
+            enabled
+        );
+
+        status.textContent = enabled
+            ? labels.active
+            : labels.inactive;
+
+        status.classList.toggle(
+            "is-inactive",
+            !enabled
+        );
+    }
+
+    function applyAppearanceSettings() {
+        const root = document.documentElement;
+
+        // DARK MODE
+
+        root.dataset.theme =
+            settings.darkMode ? "dark" : "light";
+
+        // NEON EFFECTS
+
+        root.classList.toggle(
+            "zenix-no-neon",
+            !settings.neonEffects
+        );
+
+        const labels = getLabels();
+
+        updateToggle(
+            darkModeToggle,
+            darkModeStatus,
+            settings.darkMode,
+            labels.darkMode,
+            labels
+        );
+
+        updateToggle(
+            neonEffectsToggle,
+            neonEffectsStatus,
+            settings.neonEffects,
+            labels.neon,
+            labels
+        );
+    }
+
+    // DARK MODE EVENT
+
+    darkModeToggle.addEventListener("click", () => {
+        settings.darkMode = !settings.darkMode;
+
+        saveSetting(
+            STORAGE_KEYS.darkMode,
+            settings.darkMode
+        );
+
+        applyAppearanceSettings();
     });
 
-    // Х“ХЎХЇХёЦ‚Хґ ХҐХ¶Ц„ Escape ХЇХёХіХЎХЇХёХѕ
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            closePanels();
-        }
+    // NEON EFFECTS EVENT
+
+    neonEffectsToggle.addEventListener("click", () => {
+        settings.neonEffects = !settings.neonEffects;
+
+        saveSetting(
+            STORAGE_KEYS.neonEffects,
+            settings.neonEffects
+        );
+
+        applyAppearanceSettings();
     });
 
-    // ФµХ©ХҐ Х°ХҐХјХЎХ­ХёХЅХ«ЦЃ ХЎХ¶ЦЃХ¶ХёЦ‚Хґ ХҐХ¶Ц„ ХґХҐХ® Х§ХЇЦЂХЎХ¶, ЦѓХЎХЇХёЦ‚Хґ ХҐХ¶Ц„ ХѕХЎХ°ХЎХ¶ХЎХЇХ¶ХҐЦЂХЁ
-    window.addEventListener("resize", () => {
-        if (window.innerWidth > 750) {
-            closePanels();
-        }
-    });
+    // LANGUAGE CHANGE
 
-    console.log("ZENIX MOBILE PANELS CONNECTED рџ’™");
+    const languageSelect =
+        document.getElementById("languageSelect");
+
+    if (languageSelect) {
+        languageSelect.addEventListener(
+            "change",
+            applyAppearanceSettings
+        );
+    }
+
+    // INITIAL SETTINGS
+
+    applyAppearanceSettings();
+
+    console.log(
+        "ZENIX APPEARANCE SETTINGS CONNECTED"
+    );
 
 })();
