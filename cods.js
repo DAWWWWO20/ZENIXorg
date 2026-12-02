@@ -2,12 +2,17 @@
 // ==========================================
 // ZENIX CONFIG
 // ==========================================
+
+// ==========================================
+// ZENIX CONFIG
+// ==========================================
+
 const API_URL =
     window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1"
         ? "http://localhost:3000"
-        : window.location.origin;
-        
+        : "https://zenixorg.onrender.com";
+
 const robot = document.getElementById("robot");
 const mouth = document.querySelector(".robot-mouth");
 
@@ -800,13 +805,21 @@ async function speakReply(text) {
             throw new Error("INVALID_SPEECH_TEXT");
         }
 
-        const response = await fetch(API_URL + "/api/speech", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ text })
-        });
+        const token = getAuthToken();
+
+const response = await fetch(API_URL + "/api/speech", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify({ text })
+});
+
+if (response.status === 401) {
+    logoutUser();
+    return;
+}
 
         const responseText = await response.text();
 
@@ -1076,9 +1089,9 @@ async function sendMessage() {
 
         // Օգտատիրոջ հաղորդագրությունն արդեն ցուցադրված է։
         // Այստեղ ավելացնում ենք միայն ZENIX-ի պատասխանը։
-        addMessage(data.reply, "bot");
+    addMessage(data.reply, "bot");
 
-        robotTalk();
+void speakReply(data.reply);
 
     } catch (error) {
         console.error("ZENIX CHAT ERROR:", error);
@@ -1378,8 +1391,7 @@ function stopListening() {
     }
 
     if (voiceBtn) {
-        voiceBtn.textContent = "🎤";
-        voiceBtn.classList.remove("listening");
+      updateVoiceButton(false);
     }
 }
 
@@ -1405,112 +1417,240 @@ if (voiceBtn) {
 
 // TRANSCRIPTION
 
-async function sendAudioForTranscription(blob, mimeType) {
+
+// ==========================================
+// CONVERT RECORDED AUDIO TO WAV
+// ==========================================
+
+async function convertRecordedAudioToWav(blob) {
     if (!blob || !blob.size) {
-        addMessage("Ձայնագրությունը դատարկ է։ Խնդրում եմ կրկին փորձիր։");
-        return;
+        throw new Error("EMPTY_AUDIO");
     }
 
     if (blob.size > MAX_VOICE_AUDIO_BYTES) {
-        addMessage(
-            "Ձայնագրությունը չափազանց մեծ է։ Խնդրում եմ ուղարկիր ավելի կարճ ձայնային հաղորդագրություն։"
-        );
-        return;
+        throw new Error("AUDIO_TOO_LARGE");
     }
 
-    const reader = new FileReader();
+    const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
 
-    reader.onloadend = async () => {
+    if (!AudioContextClass) {
+        throw new Error("AUDIO_CONTEXT_UNAVAILABLE");
+    }
+
+    const audioContext = new AudioContextClass();
+
+    let decodedAudio;
+
+    try {
+        const audioData = await blob.arrayBuffer();
+
+        decodedAudio = await audioContext.decodeAudioData(
+            audioData.slice(0)
+        );
+
+    } finally {
         try {
-            if (reader.error) {
-                throw new Error("Չհաջողվեց կարդալ ձայնագրության ֆայլը։");
-            }
-
-            if (typeof reader.result !== "string") {
-                throw new Error("Ձայնագրության տվյալները սխալ են։");
-            }
-
-            const base64 = reader.result.split(",")[1];
-
-            if (!base64) {
-                throw new Error("Չհաջողվեց ստանալ ձայնագրության տվյալները։");
-            }
-
-            addMessage("ZENIX-ը մշակում է քո ձայնային հաղորդագրությունը... 🎧");
-
-            const response = await fetch(API_URL + "/api/transcribe", {
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    audio: base64,
-                    mimeType: mimeType || blob.type || "audio/webm"
-                })
-            });
-
-            let data;
-
-            try {
-                data = await response.json();
-            } catch {
-                throw new Error("Սերվերը վերադարձրել է սխալ պատասխան։");
-            }
-
-            if (!response.ok) {
-                throw new Error(
-                    data.error || "Ձայնի մշակման ժամանակ սխալ առաջացավ։"
-                );
-            }
-
-            if (
-                typeof data.text !== "string" ||
-                !data.text.trim()
-            ) {
-                throw new Error("Ձայնից խոսքը հնարավոր չեղավ ճանաչել։");
-            }
-
-            if (!input) {
-                throw new Error("Մուտքագրման դաշտը հասանելի չէ։");
-            }
-
-            input.value = data.text.trim();
-
-            await sendMessage();
-
+            await audioContext.close();
         } catch (error) {
-            console.error("TRANSCRIPTION ERROR:", error);
-
-            const message = String(error.message || "").toLowerCase();
-
-            if (
-                message.includes("quota") ||
-                message.includes("429") ||
-                message.includes("resource_exhausted")
-            ) {
-                addMessage(
-                    "ZENIX-ի ձայնային ծառայության օգտագործման սահմանաչափը ժամանակավորապես սպառվել է 💙 Խնդրում եմ փորձիր ավելի ուշ։"
-                );
-            } else {
-                addMessage(
-                    "Ձայնի մշակման ժամանակ սխալ առաջացավ։ Խնդրում եմ ստուգիր ինտերնետային կապը և կրկին փորձիր։"
-                );
-            }
+            console.warn("AUDIO CONTEXT CLOSE ERROR:", error);
         }
-    };
+    }
 
-    reader.onerror = () => {
-        console.error("AUDIO FILE ERROR:", reader.error);
+    const sampleRate = decodedAudio.sampleRate;
+    const frameCount = decodedAudio.length;
+    const channelCount = decodedAudio.numberOfChannels;
+
+    const dataSize = frameCount * 2;
+
+    if (44 + dataSize > MAX_VOICE_AUDIO_BYTES) {
+        throw new Error("AUDIO_TOO_LARGE");
+    }
+
+    const buffer = new ArrayBuffer(44 + dataSize);
+    const view = new DataView(buffer);
+
+    function writeString(offset, value) {
+        for (let i = 0; i < value.length; i++) {
+            view.setUint8(offset + i, value.charCodeAt(i));
+        }
+    }
+
+    // WAV HEADER
+
+    writeString(0, "RIFF");
+    view.setUint32(4, 36 + dataSize, true);
+    writeString(8, "WAVE");
+    writeString(12, "fmt ");
+
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+
+    writeString(36, "data");
+    view.setUint32(40, dataSize, true);
+
+    // CONVERT TO MONO PCM 16-BIT
+
+    const channels = [];
+
+    for (let channel = 0; channel < channelCount; channel++) {
+        channels.push(decodedAudio.getChannelData(channel));
+    }
+
+    for (let i = 0; i < frameCount; i++) {
+        let sample = 0;
+
+        for (let channel = 0; channel < channelCount; channel++) {
+            sample += channels[channel][i];
+        }
+
+        sample /= channelCount;
+        sample = Math.max(-1, Math.min(1, sample));
+
+        const pcmValue = sample < 0
+            ? sample * 0x8000
+            : sample * 0x7FFF;
+
+        view.setInt16(44 + i * 2, pcmValue, true);
+    }
+
+    return new Blob([buffer], {
+        type: "audio/wav"
+    });
+}
+
+
+// ==========================================
+// TRANSCRIPTION
+// ==========================================
+
+async function sendAudioForTranscription(blob, mimeType) {
+    try {
+        if (!blob || !blob.size) {
+            throw new Error("EMPTY_AUDIO");
+        }
 
         addMessage(
-            "Չհաջողվեց կարդալ ձայնագրության ֆայլը։ Խնդրում եմ կրկին փորձիր։"
+            "ZENIX-ը մշակում է քո ձայնային հաղորդագրությունը... 🎧"
         );
-    };
 
-    reader.readAsDataURL(blob);
+        // WEBM / MP4 -> WAV
+
+        const wavBlob = await convertRecordedAudioToWav(blob);
+
+        // WAV -> BASE64
+
+        const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+
+            reader.onload = () => {
+                if (typeof reader.result !== "string") {
+                    reject(new Error("AUDIO_READ_FAILED"));
+                    return;
+                }
+
+                const separator = reader.result.indexOf(",");
+
+                if (separator === -1) {
+                    reject(new Error("INVALID_AUDIO_DATA"));
+                    return;
+                }
+
+                resolve(reader.result.slice(separator + 1));
+            };
+
+            reader.onerror = () => {
+                reject(new Error("AUDIO_READ_FAILED"));
+            };
+
+            reader.readAsDataURL(wavBlob);
+        });
+
+        // GET AUTH TOKEN
+
+        const token = getAuthToken();
+
+        // SEND TO SERVER
+
+        const response = await fetch(
+            API_URL + "/api/transcribe",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    audio: base64,
+                    mimeType: "audio/wav"
+                })
+            }
+        );
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error("SERVER_INVALID_JSON");
+        }
+
+        if (response.status === 401) {
+            logoutUser();
+            return;
+        }
+
+        if (!response.ok || !data?.success) {
+            throw new Error(
+                data?.error || "TRANSCRIPTION_FAILED"
+            );
+        }
+
+        if (
+            typeof data.text !== "string" ||
+            !data.text.trim()
+        ) {
+            throw new Error("NO_SPEECH_RECOGNIZED");
+        }
+
+        if (!input) {
+            throw new Error("INPUT_NOT_FOUND");
+        }
+
+        // PUT RECOGNIZED TEXT INTO CHAT
+
+        input.value = data.text.trim();
+
+        // SEND THE RECOGNIZED TEXT TO ZENIX
+
+        await sendMessage();
+
+    } catch (error) {
+        console.error("TRANSCRIPTION ERROR:", error);
+
+        const message = String(error.message || "").toLowerCase();
+
+        if (
+            message.includes("quota") ||
+            message.includes("429") ||
+            message.includes("resource_exhausted")
+        ) {
+            addMessage(
+                "ZENIX-ի ձայնային ծառայության սահմանաչափը սպառվել է։ Փորձիր ավելի ուշ։ 💙"
+            );
+        } else {
+            addMessage(
+                "Ձայնի մշակման ժամանակ սխալ առաջացավ։ Փորձիր կրկին։ 💙"
+            );
+        }
+    }
 }
+
 
 
 
