@@ -2,6 +2,7 @@
    ZENIX AI — COMPLETE SERVER
    Unified Memory + Gemini + Google News
 ===================================================== */
+
     const path = require("path");
     const fs = require("fs");
     const crypto = require("crypto");
@@ -6394,6 +6395,419 @@ app.post(
         }
     }
 );
+
+// ==========================================
+// ZENIX VOICE API
+// TRANSCRIPTION + TEXT TO SPEECH
+// ==========================================
+
+// ------------------------------------------
+// 1. AUDIO TO TEXT
+// ------------------------------------------
+
+
+app.post("/api/transcribe", requireAuth, async (req, res) => {
+    try {
+        const { audio, mimeType } = req.body || {};
+
+        // VALIDATE AUDIO
+
+        if (
+            typeof audio !== "string" ||
+            !audio.trim()
+        ) {
+            return res.status(400).json({
+                success: false,
+                error: "AUDIO_REQUIRED"
+            });
+        }
+
+        if (
+            String(mimeType || "").split(";")[0].toLowerCase() !==
+            "audio/wav"
+        ) {
+            return res.status(415).json({
+                success: false,
+                error: "UNSUPPORTED_AUDIO_FORMAT"
+            });
+        }
+
+        if (
+            audio.length > 12 * 1024 * 1024 ||
+            !/^[A-Za-z0-9+/]+={0,2}$/.test(audio)
+        ) {
+            return res.status(413).json({
+                success: false,
+                error: "INVALID_OR_LARGE_AUDIO"
+            });
+        }
+
+        const audioBuffer = Buffer.from(audio, "base64");
+
+        if (
+            audioBuffer.length < 44 ||
+            audioBuffer.length > 9 * 1024 * 1024 ||
+            audioBuffer.toString("ascii", 0, 4) !== "RIFF" ||
+            audioBuffer.toString("ascii", 8, 12) !== "WAVE"
+        ) {
+            return res.status(400).json({
+                success: false,
+                error: "INVALID_WAV_AUDIO"
+            });
+        }
+
+        // GET GEMINI API KEY
+
+        const apiKey = process.env.GEMINI_API_KEY;
+
+        if (!apiKey) {
+            return res.status(503).json({
+                success: false,
+                error: "GEMINI_API_KEY_MISSING"
+            });
+        }
+
+        // ==========================================
+        // ZENIX ARMENIAN SPEECH-TO-TEXT
+        // GEMINI 3.5 TRANSCRIBE
+        // ==========================================
+
+        // STEP 1: START FILE UPLOAD
+
+        const uploadStartResponse = await fetch(
+            "https://generativelanguage.googleapis.com/upload/v1beta/files",
+            {
+                method: "POST",
+                headers: {
+                    "x-goog-api-key": apiKey,
+                    "X-Goog-Upload-Protocol": "resumable",
+                    "X-Goog-Upload-Command": "start",
+                    "X-Goog-Upload-Header-Content-Length":
+                        String(audioBuffer.length),
+                    "X-Goog-Upload-Header-Content-Type": "audio/wav",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    file: {
+                        display_name: `zenix-voice-${Date.now()}`
+                    }
+                }),
+                signal: AbortSignal.timeout(30000)
+            }
+        );
+
+        if (!uploadStartResponse.ok) {
+            const errorText = await uploadStartResponse.text();
+
+            console.error(
+                "ZENIX FILE UPLOAD START ERROR:",
+                uploadStartResponse.status,
+                errorText.slice(0, 500)
+            );
+
+            return res.status(502).json({
+                success: false,
+                error: "TRANSCRIPTION_UPLOAD_FAILED"
+            });
+        }
+
+        const uploadUrl =
+            uploadStartResponse.headers.get("x-goog-upload-url");
+
+        if (!uploadUrl) {
+            throw new Error("GEMINI_UPLOAD_URL_MISSING");
+        }
+
+        // STEP 2: UPLOAD WAV AUDIO
+
+        const fileUploadResponse = await fetch(uploadUrl, {
+            method: "POST",
+            headers: {
+                "X-Goog-Upload-Offset": "0",
+                "X-Goog-Upload-Command": "upload, finalize",
+                "Content-Type": "audio/wav"
+            },
+            body: audioBuffer,
+            signal: AbortSignal.timeout(60000)
+        });
+
+        const fileUploadText = await fileUploadResponse.text();
+
+        let uploadedFileData;
+
+        try {
+            uploadedFileData = JSON.parse(fileUploadText);
+        } catch {
+            throw new Error("GEMINI_FILE_UPLOAD_INVALID_JSON");
+        }
+
+        if (!fileUploadResponse.ok) {
+            console.error(
+                "ZENIX FILE UPLOAD ERROR:",
+                fileUploadResponse.status,
+                fileUploadText.slice(0, 500)
+            );
+
+            return res.status(502).json({
+                success: false,
+                error: "TRANSCRIPTION_UPLOAD_FAILED"
+            });
+        }
+
+        const audioUri = uploadedFileData?.file?.uri;
+
+        if (!audioUri) {
+            throw new Error("GEMINI_AUDIO_URI_MISSING");
+        }
+
+        // STEP 3: TRANSCRIBE AUDIO
+
+        const transcriptionResponse = await fetch(
+            "https://generativelanguage.googleapis.com/v1beta/interactions",
+            {
+                method: "POST",
+                headers: {
+                    "x-goog-api-key": apiKey,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    model: "gemini-3.5-transcribe",
+
+                    input: [
+                        {
+                            type: "audio",
+                            uri: audioUri,
+                            mime_type: "audio/wav"
+                        }
+                    ],
+
+                    generation_config: {
+                        transcription_config: {
+                            language_codes: [
+                                "hy-AM",
+                                "en-US",
+                                "ru-RU"
+                            ],
+                            mode: {
+                                type: "verbatim"
+                            }
+                        }
+                    }
+                }),
+                signal: AbortSignal.timeout(60000)
+            }
+        );
+
+        const transcriptionText =
+            await transcriptionResponse.text();
+
+        let transcriptionData;
+
+        try {
+            transcriptionData = JSON.parse(transcriptionText);
+        } catch {
+            throw new Error("GEMINI_TRANSCRIPTION_INVALID_JSON");
+        }
+
+        if (!transcriptionResponse.ok) {
+            console.error(
+                "ZENIX TRANSCRIBE MODEL ERROR:",
+                transcriptionResponse.status,
+                transcriptionText.slice(0, 500)
+            );
+
+            return res.status(502).json({
+                success: false,
+                error: "TRANSCRIPTION_PROVIDER_ERROR"
+            });
+        }
+
+        // STEP 4: EXTRACT TRANSCRIPTION
+
+        const outputText =
+            typeof transcriptionData?.output_text === "string" &&
+            transcriptionData.output_text.trim()
+                ? transcriptionData.output_text
+                : (
+                    Array.isArray(transcriptionData?.steps)
+                        ? transcriptionData.steps
+                            .flatMap(step => step?.content || [])
+                            .filter(part => part?.type === "text")
+                            .map(part => part.text || "")
+                            .join("")
+                        : ""
+                );
+
+        const transcript = outputText.trim();
+
+        if (!transcript) {
+            console.error(
+                "ZENIX EMPTY TRANSCRIPTION RESPONSE:",
+                JSON.stringify(transcriptionData).slice(0, 1000)
+            );
+
+            return res.status(422).json({
+                success: false,
+                error: "NO_SPEECH_RECOGNIZED"
+            });
+        }
+
+        // STEP 5: RETURN RECOGNIZED TEXT
+
+        return res.json({
+            success: true,
+            text: transcript
+        });
+
+    } catch (error) {
+        console.error(
+            "ZENIX TRANSCRIPTION ERROR:",
+            error.message
+        );
+
+        return res.status(500).json({
+            success: false,
+            error: "TRANSCRIPTION_FAILED"
+        });
+    }
+});
+
+
+     
+
+
+// ------------------------------------------
+// 2. TEXT TO SPEECH
+// ------------------------------------------
+
+app.post("/api/speech", requireAuth, async (req, res) => {
+    try {
+        const text = req.body?.text;
+
+        if (
+            typeof text !== "string" ||
+            !text.trim()
+        ) {
+            return res.status(400).json({
+                success: false,
+                error: "SPEECH_TEXT_REQUIRED"
+            });
+        }
+
+        if (text.length > 3000) {
+            return res.status(413).json({
+                success: false,
+                error: "SPEECH_TEXT_TOO_LONG"
+            });
+        }
+
+        const apiKey = process.env.GEMINI_API_KEY;
+
+        if (!apiKey) {
+            return res.status(503).json({
+                success: false,
+                error: "GEMINI_API_KEY_MISSING"
+            });
+        }
+
+        const ttsModel =
+            process.env.GEMINI_TTS_MODEL ||
+            "gemini-3.8-flash-lite-tts";
+
+        const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ttsModel)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    contents: [
+                        {
+                            role: "user",
+                            parts: [
+                                {
+                                    text: text.trim()
+                                }
+                            ]
+                        }
+                    ],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            voiceConfig: {
+                                prebuiltVoiceConfig: {
+                                    voiceName: "Kore"
+                                }
+                            }
+                        }
+                    }
+                }),
+                signal: AbortSignal.timeout(60000)
+            }
+        );
+
+        const responseText = await response.text();
+
+        let data;
+
+        try {
+            data = JSON.parse(responseText);
+        } catch {
+            throw new Error("GEMINI_TTS_INVALID_JSON");
+        }
+
+        if (!response.ok) {
+            console.error(
+                "ZENIX SPEECH PROVIDER ERROR:",
+                response.status,
+                data?.error?.message || "Unknown provider error"
+            );
+
+            return res.status(502).json({
+                success: false,
+                error: "SPEECH_PROVIDER_ERROR"
+            });
+        }
+
+        const audioPart = (
+            data?.candidates?.[0]?.content?.parts || []
+        ).find(part =>
+            typeof part?.inlineData?.data === "string" &&
+            String(part.inlineData.mimeType || "")
+                .toLowerCase()
+                .startsWith("audio/")
+        );
+
+        if (!audioPart) {
+            return res.status(502).json({
+                success: false,
+                error: "AUDIO_GENERATION_EMPTY"
+            });
+        }
+
+        return res.json({
+            success: true,
+            audio: audioPart.inlineData.data,
+            mimeType: audioPart.inlineData.mimeType || "audio/wav"
+        });
+
+    } catch (error) {
+        console.error(
+            "ZENIX SPEECH ERROR:",
+            error.message
+        );
+
+        return res.status(500).json({
+            success: false,
+            error: "SPEECH_GENERATION_FAILED"
+        });
+    }
+});
+
+// ==========================================
+// END ZENIX VOICE API
+// ==========================================
 
 app.listen(PORT, () => {
     console.log(
