@@ -7691,8 +7691,7 @@ html:not(.zenix-no-neon) {
 
     #homePage.zenix-home-page .zenix-home-chat
     .input-area #voiceBtn.listening .microphone-icon {
-        display: none !important;
-    }
+display: block !important;    }
 
     #homePage.zenix-home-page .zenix-home-chat
     .input-area #voiceBtn.listening::after {
@@ -15440,4 +15439,16 @@ html:not(.zenix-no-neon) {
         color: #e8faff !important;
         flex-shrink: 0 !important;
     }
+}
+/* ZENIX MICROPHONE ICON — KEEP VISIBLE */
+
+#voiceBtn.listening .microphone-icon {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+#voiceBtn.listening::after {
+    content: none !important;
+    display: none !important;
 }
