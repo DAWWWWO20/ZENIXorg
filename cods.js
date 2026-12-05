@@ -2,11 +2,17 @@
 // ==========================================
 // ZENIX CONFIG
 // ==========================================
+
+// ==========================================
+// ZENIX CONFIG
+// ==========================================
+
 const API_URL =
     window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1"
         ? "http://localhost:3000"
-        : window.location.origin;
+        : "https://zenixorg-test.onrender.com";
+
 const robot = document.getElementById("robot");
 const mouth = document.querySelector(".robot-mouth");
 
@@ -573,6 +579,234 @@ function checkGreeting(text) {
 // CHAT MESSAGES
 // ==========================================
 
+
+function appendInlineMarkdown(container, text) {
+    const source = String(text ?? "");
+
+    const pattern = /(`[^`\n]+`|\*\*[^*\n]+?\*\*|\*[^*\n]+?\*)/g;
+
+    let lastIndex = 0;
+    let match;
+
+    while ((match = pattern.exec(source)) !== null) {
+        if (match.index > lastIndex) {
+            container.appendChild(
+                document.createTextNode(
+                    source.slice(lastIndex, match.index)
+                )
+            );
+        }
+
+        const token = match[0];
+        let element;
+        let content;
+
+        if (token.startsWith("`")) {
+            element = document.createElement("code");
+            content = token.slice(1, -1);
+        } else if (token.startsWith("**")) {
+            element = document.createElement("strong");
+            content = token.slice(2, -2);
+        } else {
+            element = document.createElement("em");
+            content = token.slice(1, -1);
+        }
+
+        element.textContent = content;
+        container.appendChild(element);
+
+        lastIndex = pattern.lastIndex;
+    }
+
+    if (lastIndex < source.length) {
+        container.appendChild(
+            document.createTextNode(source.slice(lastIndex))
+        );
+    }
+}
+
+
+function renderMessageMarkdown(container, text) {
+    const lines = String(text ?? "")
+        .replace(/\r\n?/g, "\n")
+        .split("\n");
+
+    let paragraphLines = [];
+    let currentList = null;
+    let codeLines = null;
+
+    function flushParagraph() {
+        if (!paragraphLines.length) return;
+
+        const paragraph = document.createElement("p");
+        paragraph.className = "message-paragraph";
+
+        paragraphLines.forEach((line, index) => {
+            if (index > 0) {
+                paragraph.appendChild(
+                    document.createElement("br")
+                );
+            }
+
+            appendInlineMarkdown(paragraph, line);
+        });
+
+        container.appendChild(paragraph);
+        paragraphLines = [];
+    }
+
+    function endList() {
+        currentList = null;
+    }
+
+    function addCodeBlock() {
+        const pre = document.createElement("pre");
+        const code = document.createElement("code");
+
+        pre.className = "message-code-block";
+        code.textContent = codeLines.join("\n");
+
+        pre.appendChild(code);
+        container.appendChild(pre);
+
+        codeLines = null;
+    }
+
+    for (const line of lines) {
+
+        // CODE BLOCKS
+
+        if (codeLines !== null) {
+            if (/^\s*```/.test(line)) {
+                addCodeBlock();
+            } else {
+                codeLines.push(line);
+            }
+
+            continue;
+        }
+
+        if (/^\s*```/.test(line)) {
+            flushParagraph();
+            endList();
+            codeLines = [];
+            continue;
+        }
+
+        // EMPTY LINE
+
+        if (!line.trim()) {
+            flushParagraph();
+            endList();
+            continue;
+        }
+
+        // HEADINGS
+
+        const headingMatch = line.match(/^(#{1,3})\s+(.+)$/);
+
+        if (headingMatch) {
+            flushParagraph();
+            endList();
+
+            const level = headingMatch[1].length;
+            const heading = document.createElement(`h${level}`);
+
+            heading.className = "message-heading";
+
+            appendInlineMarkdown(
+                heading,
+                headingMatch[2]
+            );
+
+            container.appendChild(heading);
+            continue;
+        }
+
+        // HORIZONTAL RULE
+
+        if (/^(\*\s*){3,}$|^(-\s*){3,}$|^_{3,}$/.test(line.trim())) {
+            flushParagraph();
+            endList();
+
+            container.appendChild(
+                document.createElement("hr")
+            );
+
+            continue;
+        }
+
+        // UNORDERED LIST
+
+        const bulletMatch = line.match(/^\s*[*+-]\s+(.+)$/);
+
+        // ORDERED LIST
+
+        const orderedMatch = line.match(/^\s*\d+[.)]\s+(.+)$/);
+
+        if (bulletMatch || orderedMatch) {
+            flushParagraph();
+
+            const type = bulletMatch ? "ul" : "ol";
+
+            if (
+                !currentList ||
+                currentList.tagName.toLowerCase() !== type
+            ) {
+                endList();
+
+                currentList = document.createElement(type);
+                currentList.className = "message-list";
+
+                container.appendChild(currentList);
+            }
+
+            const item = document.createElement("li");
+
+            appendInlineMarkdown(
+                item,
+                bulletMatch
+                    ? bulletMatch[1]
+                    : orderedMatch[1]
+            );
+
+            currentList.appendChild(item);
+            continue;
+        }
+
+        // BLOCKQUOTE
+
+        const quoteMatch = line.match(/^\s*>\s?(.*)$/);
+
+        if (quoteMatch) {
+            flushParagraph();
+            endList();
+
+            const quote = document.createElement("blockquote");
+
+            appendInlineMarkdown(
+                quote,
+                quoteMatch[1]
+            );
+
+            container.appendChild(quote);
+            continue;
+        }
+
+        // NORMAL TEXT
+
+        endList();
+        paragraphLines.push(line);
+    }
+
+    flushParagraph();
+
+    if (codeLines !== null) {
+        addCodeBlock();
+    }
+}
+
+
 function createMessageElement(text, sender = "bot") {
     const message = document.createElement("div");
 
@@ -580,10 +814,17 @@ function createMessageElement(text, sender = "bot") {
         ? "message user-message"
         : "message";
 
-    message.textContent = text;
+    if (sender === "user") {
+        message.textContent = String(text ?? "");
+    } else {
+        message.classList.add("message-markdown");
+
+        renderMessageMarkdown(message, text);
+    }
 
     return message;
 }
+
 
 function addMessage(text, sender = "bot") {
     if (!messages) return null;
@@ -743,9 +984,15 @@ function speakWithBrowser(text) {
 
             const selectedVoice = selectVoice();
 
-            if (selectedVoice) {
-                utterance.voice = selectedVoice;
-            }
+// Հայերեն ձայնի բացակայության դեպքում
+// չենք օգտագործում անգլերեն կամ այլ ձայն։
+if (currentLanguage === "hy" && !selectedVoice) {
+    throw new Error("ARMENIAN_BROWSER_VOICE_NOT_AVAILABLE");
+}
+
+if (selectedVoice) {
+    utterance.voice = selectedVoice;
+}
 
             let completed = false;
 
