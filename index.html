@@ -41,12 +41,12 @@
         <nav class="zenix-navigation">
 
             <button class="zenix-nav-btn" data-page="home">
-                <img src="images/home.png" alt="" class="nav-icon">
+                <img src="images/navigation-icons/home.svg" alt="" class="nav-icon">
                 <span data-i18n="navigation.home">Գլխավոր</span>
             </button>
 
             <button class="zenix-nav-btn" data-page="chats">
-                <img src="images/chats.png" alt="" class="nav-icon">
+                <img src="images/navigation-icons/chats.svg" alt="" class="nav-icon">
                 <span data-i18n="navigation.chats">Զրույցներ</span>
             </button>
 
@@ -56,14 +56,46 @@
             </button>
 
             <button class="zenix-nav-btn" id="settingsBtn" data-page="settings">
-                <img src="images/settings.png" alt="" class="nav-icon">
+                <img src="images/navigation-icons/settings.svg" alt="" class="nav-icon">
                 <span data-i18n="interface.settings">Կարգավորումներ</span>
             </button>
 
             <button class="zenix-nav-btn" data-page="about">
-                <img src="images/robot.png" alt="" class="nav-icon">
+                <img src="images/navigation-icons/robot.svg" alt="" class="nav-icon">
                 <span data-i18n="navigation.about">Մեր մասին</span>
             </button>
+<button class="zenix-nav-btn" data-page="buy" type="button">
+    <img src="images/buy.svg" alt="" class="nav-icon">
+    <span data-i18n="navigation.buy">Առնել</span>
+</button>
+<!-- PRICING MENU BUTTON -->
+<button class="zenix-nav-btn" data-page="pricing" type="button">
+    <img src="images/pricing.svg" alt="" class="nav-icon">
+    <span data-i18n="navigation.pricing">Գներ</span>
+</button>
+<!-- PRIVACY POLICY MENU BUTTON -->
+<button class="zenix-nav-btn" data-page="privacy" type="button">
+    <img src="images/privacy.svg" alt="" class="nav-icon">
+    <span data-i18n="navigation.privacy">Գաղտնիություն</span>
+</button>
+
+<!-- CONTACT / SUPPORT MENU BUTTON -->
+<button class="zenix-nav-btn" data-page="contact" type="button">
+    <img src="images/contact.svg" alt="" class="nav-icon">
+    <span data-i18n="navigation.contact">Կապ մեզ հետ</span>
+</button>
+
+<!-- HELP CENTER MENU BUTTON -->
+<button class="zenix-nav-btn" data-page="help" type="button">
+    <img src="images/help.svg" alt="" class="nav-icon">
+    <span data-i18n="help.title">ՕԳՆՈՒԹՅԱՆ ԿԵՆՏՐՈՆ</span>
+</button>
+
+<!-- TERMS OF USE MENU BUTTON -->
+<button class="zenix-nav-btn" data-page="terms" type="button">
+    <img src="images/terms.svg" alt="" class="nav-icon">
+    <span data-i18n="terms.title">ՕԳՏԱԳՈՐԾՄԱՆ ՊԱՅՄԱՆՆԵՐ</span>
+</button>
 
         </nav>
 
@@ -209,35 +241,46 @@
         <div id="messages" class="messages" aria-live="polite" aria-label="Chat messages"></div>
 
      
+<div id="chatAttachmentPreview"
+     class="zenix-attachment-preview"
+     hidden
+     aria-live="polite"></div>
+
 <div class="input-area">
+
     <input
-        id="userInput"
-        type="text"
-        data-i18n-placeholder="interface.placeholder"
-        placeholder="Գրիր քո հաղորդագրությունը..."
-        autocomplete="off">
+        id="chatFileInput"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,text/plain,video/mp4,video/webm,video/quicktime,video/mpeg,video/3gpp"
+        multiple
+        hidden
+        style="display:none">
 
     <button
-        id="sendBtn"
+        id="attachBtn"
+        class="zenix-attach-btn"
         type="button"
-        data-i18n-title="interface.send"
-        title="Ուղարկել հաղորդագրությունը"
-        aria-label="Ուղարկել">
+        title="Կցել ֆայլ"
+        aria-label="Կցել ֆայլ">
 
-        <span class="button-label" data-i18n="interface.send"><img src="images/send.svg" alt="" srcset=""></span>
-
-        <svg class="zenix-button-icon send-icon"
-             viewBox="0 0 24 24"
+        <svg viewBox="0 0 24 24"
+             width="22"
+             height="22"
              fill="none"
              stroke="currentColor"
              stroke-width="2"
              stroke-linecap="round"
              stroke-linejoin="round"
              aria-hidden="true">
-            <path d="M22 2 11 13"/>
-            <path d="m22 2-7 20-4-9-9-4Z"/>
+            <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/>
         </svg>
     </button>
+    <input
+        id="userInput"
+        type="text"
+        data-i18n-placeholder="interface.placeholder"
+        placeholder="Գրիր քո հաղորդագրությունը..."
+        autocomplete="off">
 
     <button
         id="voiceBtn"
@@ -259,6 +302,28 @@
             <path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
             <path d="M12 19v3"/>
             <path d="M8 22h8"/>
+        </svg>
+    </button>
+
+    <button
+        id="sendBtn"
+        type="button"
+        data-i18n-title="interface.send"
+        title="Ուղարկել հաղորդագրությունը"
+        aria-label="Ուղարկել">
+
+        <span class="button-label" data-i18n="interface.send"><img src="images/send.svg" alt="" srcset=""></span>
+
+        <svg class="zenix-button-icon send-icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            <path d="M22 2 11 13"/>
+            <path d="m22 2-7 20-4-9-9-4Z"/>
         </svg>
     </button>
 </div>
@@ -618,7 +683,115 @@
 
                 </div>
 
-                <!-- ABOUT ZENIX -->
+                <!-- VOICE SETTINGS -->
+<div class="settings-card">
+
+    <div class="settings-card-header">
+
+        <div class="settings-card-icon" aria-hidden="true">
+            🎙️
+        </div>
+
+        <div>
+            <h3 id="voiceSettingsTitle">Ձայնային կարգավորումներ</h3>
+            <p id="voiceSettingsDescription">
+                Կառավարիր ZENIX-ի մուտքային և ելքային ձայնը
+            </p>
+        </div>
+
+    </div>
+
+    <!-- INPUT VOICE -->
+    <div class="settings-option">
+
+        <div class="settings-option-info">
+
+            <div class="settings-option-icon" aria-hidden="true">
+                🎤
+            </div>
+
+            <div>
+                <h4 id="voiceInputTitle">Մուտքային ձայն</h4>
+                <p id="voiceInputDescription">
+                    Կառավարիր խոսափողի օգտագործումը
+                </p>
+            </div>
+
+        </div>
+
+        <div class="settings-control">
+
+            <span class="settings-status"
+                  id="voiceInputStatus"
+                  aria-live="polite">
+                Ակտիվ
+            </span>
+
+            <button
+                type="button"
+                class="settings-toggle is-on"
+                id="voiceInputToggle"
+                role="switch"
+                aria-checked="true"
+                aria-label="Մուտքային ձայն">
+
+                <span class="settings-toggle-track">
+                    <span class="settings-toggle-thumb"></span>
+                </span>
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- OUTPUT VOICE -->
+    <div class="settings-option">
+
+        <div class="settings-option-info">
+
+            <div class="settings-option-icon" aria-hidden="true">
+                🔊
+            </div>
+
+            <div>
+                <h4 id="voiceOutputTitle">Ելքային ձայն</h4>
+                <p id="voiceOutputDescription">
+                    Կառավարիր ZENIX-ի պատասխանների հնչեցումը
+                </p>
+            </div>
+
+        </div>
+
+        <div class="settings-control">
+
+            <span class="settings-status"
+                  id="voiceOutputStatus"
+                  aria-live="polite">
+                Ակտիվ
+            </span>
+
+            <button
+                type="button"
+                class="settings-toggle is-on"
+                id="voiceOutputToggle"
+                role="switch"
+                aria-checked="true"
+                aria-label="Ելքային ձայն">
+
+                <span class="settings-toggle-track">
+                    <span class="settings-toggle-thumb"></span>
+                </span>
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ABOUT ZENIX -->
                 <div class="settings-card settings-about-card">
 
                     <div class="settings-card-header">
@@ -660,133 +833,1180 @@
         </section>
 
 <!-- ABOUT US PAGE -->
-<section id="aboutPage"
-    class="page zenix-content-page zenix-about-page"
-    hidden>
+    <section id="aboutPage"
+        class="page zenix-content-page zenix-about-page"
+        hidden>
 
-    <button class="back-home" type="button">
-        <img src="images/home.png" alt="Home">
+        <button class="back-home" type="button">
+            <img src="images/home.png" alt="Home">
+            <span data-i18n="navigation.back">Գլխավոր էջ</span>
+        </button>
+
+        <div class="zenix-about-hero">
+
+            <div class="zenix-about-logo">Z</div>
+
+            <span class="zenix-about-eyebrow">
+                INTELLIGENCE BEYOND LIMITS
+            </span>
+
+            <h2 data-i18n="aboutUs.heroTitle">
+                ԲԱՑԱՀԱՅՏԻՐ ZENIX-Ի 
+                <br> ՀՆԱՐԱՎՈՐՈՒԹՅՈՒՆՆԵՐԸ
+            </h2>
+
+            <p data-i18n="aboutUs.heroDescription">
+                Գաղափարներ, հարցեր, բացահայտումներ։
+                Ամեն ինչ սկսվում է մեկ հարցից։
+                ZENIX-ը քո AI օգնականն է, որի հետ կարող ես
+                ուսումնասիրել նոր թեմաներ, սովորել, գտնել գաղափարներ
+                և ավելի հեշտ լուծել առօրյա խնդիրները։
+            </p>
+
+        </div>
+
+        <div class="zenix-about-grid">
+
+            <article class="zenix-about-card">
+                <div class="zenix-about-icon">🎯</div>
+
+                <h3 data-i18n="aboutUs.missionTitle">
+                    ՄԵՐ ՆՊԱՏԱԿԸ
+                </h3>
+
+                <p data-i18n="aboutUs.missionText">
+                    Մենք հավատում ենք, որ տեխնոլոգիան պետք է օգնի
+                    մարդուն, ոչ թե բարդացնի նրա կյանքը։
+                    Մեր նպատակն է ստեղծել հասանելի և օգտակար AI միջավայր։
+                </p>
+            </article>
+
+            <article class="zenix-about-card">
+                <div class="zenix-about-icon">🌌</div>
+
+                <h3 data-i18n="aboutUs.visionTitle">
+                    ՄԵՐ ՏԵՍԼԱԿԱՆԸ
+                </h3>
+
+                <p data-i18n="aboutUs.visionText">
+                    Մենք պատկերացնում ենք ապագա, որտեղ մարդն ու
+                    արհեստական բանականությունը համագործակցում են։
+                    Ապագա, որտեղ սովորելը, ստեղծագործելը և նոր բաներ
+                    բացահայտելը դառնում են ավելի հասանելի։
+                </p>
+            </article>
+
+            <article class="zenix-about-card">
+                <div class="zenix-about-icon">⚡</div>
+
+                <h3 data-i18n="aboutUs.specialTitle">
+                    ԻՆՉ ԿԱՐՈՂ ԵՍ ԱՆԵԼ ZENIX-Ի ՀԵՏ
+                </h3>
+
+                <p data-i18n="aboutUs.specialText">
+                    Տուր հարցերդ, խնդրիր բացատրել բարդ թեմաները,
+                    զարգացրու գաղափարներդ, օգտվիր ձայնային
+                    հնարավորություններից և շարունակիր զրույցները
+                    քեզ հարմար լեզվով։
+                </p>
+            </article>
+
+        </div>
+
+        <div class="zenix-about-footer" >
+        <h2 data-i18n="aboutUs.closingTitle">
+        ՔՈ ԳԱՂԱՓԱՐՆԵՐԸ։ ՔՈ ՀԱՐՑԵՐԸ։ ՔՈ ZENIX-Ը։
+    </h2>
+
+    <span data-i18n="aboutUs.brandLine">
+        ZENIX — INTELLIGENCE BEYOND LIMITS
+    </span>
+
+            <p data-i18n="aboutUs.honestyNote">
+                ZENIX-ը կարող է սխալվել․ կարևոր տեղեկությունները միշտ ստուգիր։
+            </p>
+
+      <span data-i18n="aboutUs.eyebrow">
+    INTELLIGENCE BEYOND LIMITS
+</span>
+        </div>
+
+    </section>
+
+        
+    <!-- BUY INFORMATION PAGE -->
+   <section id="buyPage" class="page zenix-content-page" hidden>
+    
+    <div class="zenix-page-top">
+        <button class="back-home" type="button" data-page="home">
+            <img src="images/home.png" alt="Home">
+            <span data-i18n="navigation.back">Գլխավոր էջ</span>
+        </button>
+    </div>
+
+    <div class="zenix-about-hero zenix-buy-hero">
+        <div class="zenix-status-badge">COMING SOON</div>
+        <h2 data-i18n="navigation.buy">Առնել</h2>
+        <p data-i18n="buy.message">
+            Այս բաժինը դեռ մշակման փուլում է։<br>
+            Նոր մանրամասներն ու հնարավորությունները կներկայացվեն ավելի ուշ։
+        </p>
+    </div>
+
+</section>
+
+<!-- PRICING PAGE -->
+
+<section id="pricingPage" class="page zenix-content-page zenix-pricing-section" hidden>
+ <button class="back-home" type="button" data-page="home">
+        <img src="images/home.png" alt="">
         <span data-i18n="navigation.back">Գլխավոր էջ</span>
     </button>
+
+    <div class="zenix-pricing-header">
+        <span class="zenix-pricing-eyebrow" data-i18n="pricing.eyebrow">
+            ZENIX AI MEMBERSHIP
+        </span>
+
+        <h2 data-i18n="pricing.heading">
+            Ընտրիր քո ZENIX փաթեթը
+        </h2>
+
+        <p data-i18n="pricing.description">
+            Բացահայտիր արհեստական բանականության նոր հնարավորությունները։
+        </p>
+    </div>
+
+
+    <div class="zenix-pricing-grid">
+
+        <!-- FREE PACKAGE -->
+
+        <article class="zenix-package zenix-package-free">
+
+            <div class="zenix-package-top">
+                <div class="zenix-package-icon">✧</div>
+                <span class="zenix-package-tag" data-i18n="pricing.freeLabel">
+                    STARTER
+                </span>
+            </div>
+
+            <h3>FREE</h3>
+
+            <p class="zenix-package-description"
+               data-i18n="pricing.freeSubtitle">
+                Սկսիր քո AI ճանապարհորդությունը։
+            </p>
+
+            <div class="zenix-package-price">
+                <span class="zenix-price-value">0 ֏</span>
+                <span class="zenix-price-period"
+                      data-i18n="pricing.freePeriod">
+                    Մշտապես անվճար
+                </span>
+            </div>
+
+            <div class="zenix-package-line"></div>
+
+            <h4 data-i18n="pricing.featuresTitle">
+                Փաթեթի հնարավորությունները
+            </h4>
+
+            <ul class="zenix-package-list">
+
+                <li>
+                    <span data-i18n="pricing.imageAnalysis">Նկարի վերլուծություն</span>
+                    <strong>30</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.imageGeneration">Նկար ստեղծել</span>
+                    <strong>2</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.imageEditing">Նկար խմբագրել</span>
+                    <strong>2</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.documents">Փաստաթղթեր</span>
+                    <strong>10</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.videos">Տեսանյութեր</span>
+                    <strong>2</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.attachments">Կցորդներ մեկ հաղորդագրությամբ</span>
+                    <strong>5</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.documentSize">Ֆայլի առավելագույն չափ</span>
+                    <strong>15 MB</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.videoSize">Տեսանյութի առավելագույն չափ</span>
+                    <strong>100 MB</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.videoDuration">Տեսանյութի առավելագույն տևողություն</span>
+                    <strong>2 min</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.monthlyVideo">Ամսական տեսանյութերի տևողություն</span>
+                    <strong>5 min</strong>
+                </li>
+
+            </ul>
+
+            <div class="zenix-package-footer"
+                 data-i18n="pricing.freeFooter">
+                Հիմնական AI հնարավորություններ։
+            </div>
+
+        </article>
+
+
+        <!-- PRO PACKAGE -->
+
+        <article class="zenix-package zenix-package-pro">
+
+            <div class="zenix-package-top">
+                <div class="zenix-package-icon">⚡</div>
+                <span class="zenix-package-tag" data-i18n="pricing.proLabel">
+                    ADVANCED
+                </span>
+            </div>
+
+            <div class="zenix-package-featured"
+                 data-i18n="pricing.recommended">
+                ԱՌԱՋԱՐԿՎՈՂ
+            </div>
+
+            <h3>PRO</h3>
+
+            <p class="zenix-package-description"
+               data-i18n="pricing.proSubtitle">
+                Ավելի շատ հնարավորություններ։ Ավելի մեծ ազատություն։
+            </p>
+
+            <div class="zenix-package-price">
+                <span class="zenix-price-value"
+                      data-i18n="pricing.priceSoon">
+                    Շուտով
+                </span>
+                <span class="zenix-price-period"
+                      data-i18n="pricing.monthly">
+                    Ամսական
+                </span>
+            </div>
+
+            <div class="zenix-package-line"></div>
+
+            <h4 data-i18n="pricing.featuresTitle">
+                Փաթեթի հնարավորությունները
+            </h4>
+
+            <ul class="zenix-package-list">
+
+                <li>
+                    <span data-i18n="pricing.imageAnalysis">Նկարի վերլուծություն</span>
+                    <strong>300</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.imageGeneration">Նկար ստեղծել</span>
+                    <strong>30</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.imageEditing">Նկար խմբագրել</span>
+                    <strong>30</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.documents">Փաստաթղթեր</span>
+                    <strong>50</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.videos">Տեսանյութեր</span>
+                    <strong>10</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.attachments">Կցորդներ մեկ հաղորդագրությամբ</span>
+                    <strong>10</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.documentSize">Ֆայլի առավելագույն չափ</span>
+                    <strong>25 MB</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.videoSize">Տեսանյութի առավելագույն չափ</span>
+                    <strong>250 MB</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.videoDuration">Տեսանյութի առավելագույն տևողություն</span>
+                    <strong>10 min</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.monthlyVideo">Ամսական տեսանյութերի տևողություն</span>
+                    <strong>60 min</strong>
+                </li>
+
+            </ul>
+
+            <div class="zenix-package-footer"
+                 data-i18n="pricing.proFooter">
+                Ընդլայնված AI հնարավորություններ։
+            </div>
+
+        </article>
+
+
+        <!-- ULTRA PACKAGE -->
+
+        <article class="zenix-package zenix-package-ultra">
+
+            <div class="zenix-package-top">
+                <div class="zenix-package-icon">✦</div>
+                <span class="zenix-package-tag" data-i18n="pricing.ultraLabel">
+                    PREMIUM
+                </span>
+            </div>
+
+            <h3>ULTRA</h3>
+
+            <p class="zenix-package-description"
+               data-i18n="pricing.ultraSubtitle">
+                Բացահայտիր ZENIX AI-ի առավելագույն հնարավորությունները։
+            </p>
+
+            <div class="zenix-package-price">
+                <span class="zenix-price-value"
+                      data-i18n="pricing.priceSoon">
+                    Շուտով
+                </span>
+                <span class="zenix-price-period"
+                      data-i18n="pricing.days30">
+                    30 օր
+                </span>
+            </div>
+
+            <div class="zenix-package-line"></div>
+
+            <h4 data-i18n="pricing.featuresTitle">
+                Փաթեթի հնարավորությունները
+            </h4>
+
+            <ul class="zenix-package-list">
+
+                <li>
+                    <span data-i18n="pricing.imageAnalysis">Նկարի վերլուծություն</span>
+                    <strong>1,000</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.imageGeneration">Նկար ստեղծել</span>
+                    <strong>100</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.imageEditing">Նկար խմբագրել</span>
+                    <strong>100</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.documents">Փաստաթղթեր</span>
+                    <strong>200</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.videos">Տեսանյութեր</span>
+                    <strong>30</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.attachments">Կցորդներ մեկ հաղորդագրությամբ</span>
+                    <strong>20</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.documentSize">Ֆայլի առավելագույն չափ</span>
+                    <strong>50 MB</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.videoSize">Տեսանյութի առավելագույն չափ</span>
+                    <strong>500 MB</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.videoDuration">Տեսանյութի առավելագույն տևողություն</span>
+                    <strong>20 min</strong>
+                </li>
+
+                <li>
+                    <span data-i18n="pricing.monthlyVideo">Ամսական տեսանյութերի տևողություն</span>
+                    <strong>240 min</strong>
+                </li>
+
+            </ul>
+
+            <div class="zenix-package-footer"
+                 data-i18n="pricing.ultraFooter">
+                Առավելագույն հնարավորություններ՝ 30 օր։
+            </div>
+
+        </article>
+
+    </div>
+
+    <p class="zenix-pricing-note" data-i18n="pricing.limitsNote">
+        Սահմանաչափերը հաշվարկվում են յուրաքանչյուր 30 օրվա համար։
+    </p>
+
+</section>
+
+
+
+
+<!-- ==========================================
+     ZENIX — PRIVACY POLICY PAGE
+========================================== -->
+
+<section id="privacyPage"
+         class="page zenix-content-page zenix-about-page"
+         hidden>
+
+    <button class="back-home" type="button">
+        <img src="images/home.png" alt="">
+        <span data-i18n="navigation.back">Գլխավոր էջ</span>
+    </button>
+
+    <!-- PRIVACY HERO -->
 
     <div class="zenix-about-hero">
 
         <div class="zenix-about-logo">Z</div>
 
         <span class="zenix-about-eyebrow">
-            INTELLIGENCE BEYOND LIMITS
+            ZENIX PRIVACY &amp; DATA PROTECTION
         </span>
 
-        <h2 data-i18n="aboutUs.heroTitle">
-            ԲԱՑԱՀԱՅՏԻՐ ZENIX-Ի 
-            <br> ՀՆԱՐԱՎՈՐՈՒԹՅՈՒՆՆԵՐԸ
+        <h2 data-i18n="privacy.title">
+            ԳԱՂՏՆԻՈՒԹՅԱՆ ՔԱՂԱՔԱԿԱՆՈՒԹՅՈՒՆ
         </h2>
 
-        <p data-i18n="aboutUs.heroDescription">
-            Գաղափարներ, հարցեր, բացահայտումներ։
-            Ամեն ինչ սկսվում է մեկ հարցից։
-            ZENIX-ը քո AI օգնականն է, որի հետ կարող ես
-            ուսումնասիրել նոր թեմաներ, սովորել, գտնել գաղափարներ
-            և ավելի հեշտ լուծել առօրյա խնդիրները։
+        <p data-i18n="privacy.introduction">
+            ZENIX-ը կարևորում է իր օգտատերերի գաղտնիությունն ու անձնական տվյալների պաշտպանությունը։
+            Այս քաղաքականությունը ներկայացնում է տվյալների մշակման, օգտագործման և պահպանման հիմնական սկզբունքները։
         </p>
 
     </div>
+
+    <!-- PRIVACY POLICY CONTENT -->
 
     <div class="zenix-about-grid">
 
-        <article class="zenix-about-card">
-            <div class="zenix-about-icon">🎯</div>
+        <!-- 1. GENERAL -->
 
-            <h3 data-i18n="aboutUs.missionTitle">
-                ՄԵՐ ՆՊԱՏԱԿԸ
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">📋</div>
+
+            <h3 data-i18n="privacy.section1Title">
+                1. Ընդհանուր դրույթներ
             </h3>
 
-            <p data-i18n="aboutUs.missionText">
-                Մենք հավատում ենք, որ տեխնոլոգիան պետք է օգնի
-                մարդուն, ոչ թե բարդացնի նրա կյանքը։
-                Մեր նպատակն է ստեղծել հասանելի և օգտակար AI միջավայր։
+            <p data-i18n="privacy.section1Text">
+                Այս գաղտնիության քաղաքականությունը վերաբերում է ZENIX AI կայքին, օգտատերերի հաշիվներին և կայքի միջոցով հասանելի գործառույթներին։ Այն բացատրում է անձնական տվյալների մշակման սկզբունքները, տվյալների օգտագործման նպատակները և օգտատերերի իրավունքները։ Ծառայությունից օգտվելով՝ օգտատերը կարող է ծանոթանալ այս քաղաքականությանը և դրա պայմաններին։
             </p>
+
         </article>
 
-        <article class="zenix-about-card">
-            <div class="zenix-about-icon">🌌</div>
+        <!-- 2. COLLECTED DATA -->
 
-            <h3 data-i18n="aboutUs.visionTitle">
-                ՄԵՐ ՏԵՍԼԱԿԱՆԸ
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">👤</div>
+
+            <h3 data-i18n="privacy.section2Title">
+                2. Հավաքվող և մշակվող տվյալներ
             </h3>
 
-            <p data-i18n="aboutUs.visionText">
-                Մենք պատկերացնում ենք ապագա, որտեղ մարդն ու
-                արհեստական բանականությունը համագործակցում են։
-                Ապագա, որտեղ սովորելը, ստեղծագործելը և նոր բաներ
-                բացահայտելը դառնում են ավելի հասանելի։
+            <p data-i18n="privacy.section2Text">
+                Հաշիվ ստեղծելիս մշակվում են օգտատիրոջ տրամադրած անունը, էլեկտրոնային փոստի հասցեն և հաշվի գրանցման ու նույնականացման համար անհրաժեշտ տեղեկությունները։ Ծառայությունից օգտվելիս կարող են մշակվել նաև հաղորդագրությունները, զրույցների պատմությունը, սիրված զրույցների տվյալները, հիշողության մեջ պահպանվող տեղեկությունները, նստաշրջանի նույնացուցիչները և հարցումների հետ կապված տեխնիկական տվյալները։
             </p>
+
         </article>
 
-        <article class="zenix-about-card">
-            <div class="zenix-about-icon">⚡</div>
+        <!-- 3. CHATS AND MEMORY -->
 
-            <h3 data-i18n="aboutUs.specialTitle">
-                ԻՆՉ ԿԱՐՈՂ ԵՍ ԱՆԵԼ ZENIX-Ի ՀԵՏ
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">💬</div>
+
+            <h3 data-i18n="privacy.section3Title">
+                3. Զրույցներ և անձնական հիշողություն
             </h3>
 
-            <p data-i18n="aboutUs.specialText">
-                Տուր հարցերդ, խնդրիր բացատրել բարդ թեմաները,
-                զարգացրու գաղափարներդ, օգտվիր ձայնային
-                հնարավորություններից և շարունակիր զրույցները
-                քեզ հարմար լեզվով։
+            <p data-i18n="privacy.section3Text">
+                ZENIX-ը պահպանում է օգտատիրոջ և AI օգնականի միջև զրույցների պատմությունը՝ նախկին զրույցները հասանելի դարձնելու և դրանց շարունակությունն ապահովելու համար։ Հիշողության համակարգը կարող է պահպանել օգտատիրոջ հաղորդած տեղեկությունները, օրինակ՝ նախընտրությունները, հետաքրքրությունները, նպատակները և նախագծերի մասին տվյալները։ Այդ տեղեկությունները նախատեսված են համապատասխան օգտատիրոջ հաշվի համար։ Օգտատերերի տվյալները մշակվում են առանձին, և մեկ օգտատիրոջ անձնական հիշողությունը նախատեսված չէ մեկ այլ օգտատիրոջը ցուցադրելու համար։
             </p>
+
+        </article>
+
+        <!-- 4. VOICE DATA -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">🎙️</div>
+
+            <h3 data-i18n="privacy.section4Title">
+                4. Ձայնային տվյալներ
+            </h3>
+
+            <p data-i18n="privacy.section4Text">
+                Երբ ZENIX-ի ձայնային գործառույթներն ակտիվ են, և օգտատերը տրամադրում է խոսափողի օգտագործման թույլտվություն, ձայնային տվյալները կարող են մշակվել խոսքը ճանաչելու, տեքստի վերածելու կամ ձայնային պատասխանի պատրաստման նպատակով։ Եթե օգտագործվում են արտաքին ձայնային ծառայություններ, տվյալները կարող են փոխանցվել համապատասխան ծառայություն մատուցողին։ Ձայնային տվյալների մշակման և պահպանման պայմանները պետք է համապատասխանեն իրականում օգտագործվող ծառայությունների պայմաններին։
+            </p>
+
+        </article>
+
+        <!-- 5. PURPOSE OF DATA PROCESSING -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">⚙️</div>
+
+            <h3 data-i18n="privacy.section5Title">
+                5. Տվյալների օգտագործման նպատակները
+            </h3>
+
+            <p data-i18n="privacy.section5Text">
+                Տվյալներն օգտագործվում են օգտատիրոջ հաշիվը ստեղծելու և սպասարկելու, մուտքի նույնականացումը կատարելու, AI զրույցներին պատասխանելու, զրույցների պատմությունն ու սիրվածները պահպանելու, հիշողության գործառույթն ապահովելու և օգտատիրոջ նախընտրությունները հիշելու համար։ Տեխնիկական տեղեկությունները կարող են օգտագործվել նաև սխալները հայտնաբերելու, ծառայության աշխատանքը պահպանելու և անվտանգության խնդիրները ուսումնասիրելու նպատակով։
+            </p>
+
+        </article>
+
+        <!-- 6. THIRD-PARTY SERVICES -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">🌐</div>
+
+            <h3 data-i18n="privacy.section6Title">
+                6. Երրորդ կողմի ծառայություններ
+            </h3>
+
+            <p data-i18n="privacy.section6Text">
+                ZENIX-ի ներկայիս տեխնիկական համակարգում օգտագործվում են Render հոսթինգը, Neon PostgreSQL տվյալների բազան և Google Gemini AI ծառայությունը։ AI պատասխաններ ստեղծելու համար օգտատիրոջ հաղորդագրությունները և անհրաժեշտ համատեքստը կարող են փոխանցվել Google Gemini-ին։ Render-ը և Neon-ը ներգրավված են կայքի սերվերային աշխատանքի և տվյալների պահպանման ենթակառուցվածքում։ Այս ծառայություններն ունեն իրենց պայմաններն ու գաղտնիության քաղաքականությունները։ Տվյալների մշակման և փոխանցման պայմանները կախված են նաև այդ մատակարարների գործող կարգավորումներից։
+            </p>
+
+        </article>
+
+        <!-- 7. DATA SECURITY -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">🔐</div>
+
+            <h3 data-i18n="privacy.section7Title">
+                7. Տվյալների անվտանգություն
+            </h3>
+
+            <p data-i18n="privacy.section7Text">
+                ZENIX-ում կիրառվում են օգտատերերի նույնականացման, մուտքի վերահսկման և տվյալների մեկուսացման մեխանիզմներ։ Համակարգը նախատեսված է այնպես, որ յուրաքանչյուր օգտատիրոջ հաշվի տվյալները մշակվեն առանձին։ Կիրառվող տեխնիկական միջոցները նպատակ ունեն նվազեցնել չարտոնված մուտքի, տվյալների փոփոխման կամ բացահայտման վտանգը։ Այնուամենայնիվ, ինտերնետային ոչ մի ծառայություն չի կարող երաշխավորել բացարձակ անվտանգություն։
+            </p>
+
+        </article>
+
+        <!-- 8. DATA RETENTION -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">💾</div>
+
+            <h3 data-i18n="privacy.section8Title">
+                8. Տվյալների պահպանում և պահպանման ժամկետ
+            </h3>
+
+            <p data-i18n="privacy.section8Text">
+                Հաշվի, զրույցների և հիշողության տվյալները պահպանվում են ZENIX-ի սերվերային տվյալների համակարգում՝ ծառայության աշխատանքն ապահովելու համար։ Որոշ տեղեկություններ կարող են պահպանվել նաև դիտարկիչի տեղային պահոցներում։ Տեխնիկական վերականգնման նպատակով կարող են ստեղծվել պահուստային օրինակներ։ Պահուստների պահպանման և վերջնական հեռացման հստակ ժամկետները պետք է սահմանվեն ZENIX-ի տվյալների պահպանման վերջնական կանոններով։
+            </p>
+
+        </article>
+
+        <!-- 9. DATA DELETION -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">🗑️</div>
+
+            <h3 data-i18n="privacy.section9Title">
+                9. Տվյալների և զրույցների հեռացում
+            </h3>
+
+            <p data-i18n="privacy.section9Text">
+                Օգտատերը կարող է օգտվել կայքում հասանելի գործառույթներից՝ առանձին զրույցներ սիրվածներից հեռացնելու կամ զրույցները ջնջելու համար։ Զրույցի ակտիվ տվյալներից ջնջումը պարտադիր չի նշանակում, որ դրա բոլոր պահուստային օրինակներն անմիջապես հեռացվել են։ Հաշվի ամբողջական ջնջման և դրան առնչվող բոլոր տվյալների հեռացման ընթացակարգը պետք է հստակեցվի ZENIX-ի պաշտոնական աջակցության և տվյալների կառավարման կանոններում։
+            </p>
+
+        </article>
+
+        <!-- 10. USER RIGHTS -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">🛡️</div>
+
+            <h3 data-i18n="privacy.section10Title">
+                10. Օգտատիրոջ իրավունքներ
+            </h3>
+
+            <p data-i18n="privacy.section10Text">
+                Օգտատերն իրավունք ունի տեղեկանալ իր անձնական տվյալների մշակման մասին, պահանջել սխալ կամ ոչ ճշգրիտ տեղեկությունների ուղղում և ներկայացնել տվյալների հեռացման կամ դրանց մշակումը սահմանափակելու հարցում՝ կիրառելի օրենսդրությամբ նախատեսված պայմանների համաձայն։ Օգտատերը կարող է նաև հարցում ներկայացնել իր տվյալների օգտագործման վերաբերյալ պարզաբանում ստանալու համար։ Հարցումների պաշտոնական ուղարկման եղանակները պետք է հրապարակվեն ZENIX-ի աջակցության բաժնում։
+            </p>
+
+        </article>
+
+        <!-- 11. LOCAL STORAGE -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">📱</div>
+
+            <h3 data-i18n="privacy.section11Title">
+                11. Տեղային պահոց և կարգավորումներ
+            </h3>
+
+            <p data-i18n="privacy.section11Text">
+                ZENIX-ը դիտարկիչում օգտագործում է տեղային և ժամանակավոր պահոցներ։ Դրանցում կարող են պահպանվել մուտքի նշանը, նստաշրջանի նույնացուցիչը, ընտրված լեզուն, արտաքին տեսքի կարգավորումները և ծառայության աշխատանքին անհրաժեշտ այլ նախընտրություններ։ Օգտատերը կարող է կառավարել դիտարկիչի տեղային տվյալները դրա կարգավորումների միջոցով։ Այդ տվյալների հեռացումը կարող է հանգեցնել հաշիվ կրկին մուտք գործելու անհրաժեշտության։
+            </p>
+
+        </article>
+
+        <!-- 12. PAYMENT INFORMATION -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">💳</div>
+
+            <h3 data-i18n="privacy.section12Title">
+                12. Վճարային տվյալներ
+            </h3>
+
+            <p data-i18n="privacy.section12Text">
+                Ներկայումս ZENIX-ի վճարային համակարգը դեռ միացված չէ։ Հետևաբար կայքում վճարման տվյալներ մուտքագրելու ակտիվ գործառույթ չկա։ Վճարային ծառայության ներդրումից առաջ այս քաղաքականությունը կթարմացվի՝ ներառելով վճարային ծառայություն մատուցողի, փոխանցվող տվյալների, պահպանման և գործարքների մշակման պայմանների մասին տեղեկությունները։
+            </p>
+
+        </article>
+
+        <!-- 13. POLICY CHANGES -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">📝</div>
+
+            <h3 data-i18n="privacy.section13Title">
+                13. Քաղաքականության փոփոխություններ
+            </h3>
+
+            <p data-i18n="privacy.section13Text">
+                ZENIX-ը կարող է փոփոխել կամ թարմացնել այս գաղտնիության քաղաքականությունը, երբ փոխվեն ծառայության գործառույթները, տեխնիկական ենթակառուցվածքը կամ տվյալների մշակման պայմանները։ Թարմացված տարբերակը կհրապարակվի այս էջում՝ համապատասխան փոփոխություններով։ Օգտատերերին խորհուրդ է տրվում պարբերաբար ծանոթանալ հրապարակված քաղաքականությանը։
+            </p>
+
+        </article>
+
+        <!-- 14. CONTACT -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">✉️</div>
+
+            <h3 data-i18n="privacy.section14Title">
+                14. Կապ մեզ հետ
+            </h3>
+
+            <p data-i18n="privacy.section14Text">
+                Գաղտնիության, անձնական տվյալների կամ դրանց մշակման վերաբերյալ հարցերի դեպքում օգտատերը կարող է դիմել ZENIX-ի պաշտոնական աջակցության ալիքով։ Պաշտոնական էլեկտրոնային փոստի հասցեն, ծառայության պատասխանատուի իրավաբանական տվյալները և կապի լրացուցիչ միջոցները պետք է հրապարակվեն Contact / Support բաժնում։
+            </p>
+
         </article>
 
     </div>
 
-    <div class="zenix-about-footer" >
-      <h2 data-i18n="aboutUs.closingTitle">
-    ՔՈ ԳԱՂԱՓԱՐՆԵՐԸ։ ՔՈ ՀԱՐՑԵՐԸ։ ՔՈ ZENIX-Ը։
+    <!-- PRIVACY FOOTER -->
+
+    <div class="zenix-about-footer">
+<h2 data-i18n="privacy.footer">
+    ՔՈ ԳԱՂՏՆԻՈՒԹՅՈՒՆԸ ԿԱՐԵՎՈՐ Է ZENIX-Ի ՀԱՄԱՐ
 </h2>
 
-<span data-i18n="aboutUs.brandLine">
+<span data-i18n="privacy.slogan">
     ZENIX — INTELLIGENCE BEYOND LIMITS
 </span>
 
-        <p data-i18n="aboutUs.honestyNote">
-            ZENIX-ը կարող է սխալվել․ կարևոր տեղեկությունները միշտ ստուգիր։
-        </p>
-
-        <span"
-      data-i18n="aboutUs.eyebrow">
-    INTELLIGENCE BEYOND LIMITS
-</span>
     </div>
 
 </section>
 
-    </main>
+<!-- ==========================================
+     ZENIX — CONTACT / SUPPORT PAGE
+========================================== -->
 
+<section id="contactPage"
+         class="page zenix-content-page zenix-about-page"
+         hidden>
 
-    <!-- RIGHT SIDEBAR -->
-    <aside class="rightbar">
+    <button class="back-home" type="button">
+        <img src="images/home.png" alt="">
+        <span data-i18n="navigation.back">Գլխավոր էջ</span>
+    </button>
 
-        <h3>⚡ ZENIX STATUS</h3>
+    <!-- CONTACT HERO -->
 
-        <div class="info">
-            🧠 AI STATUS<br>
-            <b>ONLINE</b>
+    <div class="zenix-about-hero">
+
+        <div class="zenix-about-logo">Z</div>
+
+        <span class="zenix-about-eyebrow">
+            ZENIX CONTACT &amp; SUPPORT
+        </span>
+
+        <h2 data-i18n="contact.title">
+            ԿԱՊ ՄԵԶ ՀԵՏ
+        </h2>
+
+        <p data-i18n="contact.introduction">
+            Ունե՞ս հարց, առաջարկ կամ օգնության կարիք։
+            Կապ հաստատիր ZENIX-ի հետ։
+        </p>
+
+    </div>
+
+    <!-- CONTACT METHODS -->
+
+    <div class="zenix-about-grid">
+
+        <!-- PHONE -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">📞</div>
+
+            <h3 data-i18n="contact.phoneTitle">
+                Հեռախոս
+            </h3>
+
+            <p data-i18n="contact.phoneDescription">
+                Կարող ես զանգահարել մեզ։
+            </p>
+
+            <a class="zenix-contact-link"
+               href="tel:+374XXXXXXXX"
+               data-contact="phone">
+                +374 77-85-87-42
+            </a>
+
+        </article>
+
+        <!-- GMAIL -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">✉️</div>
+
+            <h3 data-i18n="contact.emailTitle">
+                Էլեկտրոնային փոստ
+            </h3>
+
+            <p data-i18n="contact.emailDescription">
+                Ուղարկիր մեզ նամակ Gmail-ի միջոցով։
+            </p>
+
+            <a class="zenix-contact-link"
+               href="mailto:davidbaghdasaryan444@gmail.com@gmail.com"
+               data-contact="email">
+                davidbaghdasaryan444@gmail.com
+            </a>
+
+        </article>
+
+        <!-- INSTAGRAM -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">📸</div>
+
+            <h3>Instagram</h3>
+
+            <p data-i18n="contact.instagramDescription">
+                Հետևիր ZENIX-ի նորություններին Instagram-ում։
+            </p>
+
+            <a class="zenix-contact-link"
+               href="https://www.instagram.com/https://www.instagram.com/zenix.ai.742//"
+               target="_blank"
+               rel="noopener noreferrer">
+                Instagram
+            </a>
+
+        </article>
+
+        <!-- FACEBOOK -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">🌐</div>
+
+            <h3>Facebook</h3>
+
+            <p data-i18n="contact.facebookDescription">
+                Միացիր ZENIX-ի Facebook համայնքին։
+            </p>
+
+            <a class="zenix-contact-link"
+               href="https://www.facebook.com/https://www.facebook.com/Tsragravorum.Dav/"
+               target="_blank"
+               rel="noopener noreferrer">
+                Facebook
+            </a>
+
+        </article>
+   
+
+        <!-- TELEGRAM -->
+
+        <article class="zenix-about-card">
+
+            <div class="zenix-about-icon">💬</div>
+
+            <h3>Telegram</h3>
+
+            <p data-i18n="contact.telegramDescription">
+                Կապ հաստատիր մեզ հետ Telegram-ում։
+            </p>
+
+            <a class="zenix-contact-link"
+               href="https://t.me/@Tsragravorum_Start
+"
+               target="_blank"
+               rel="noopener noreferrer">
+                Telegram
+            </a>
+
+        </article>
+
+    </div>
+
+    <!-- CONTACT FOOTER -->
+
+    <div class="zenix-about-footer">
+
+        <h2 data-i18n="contact.closingTitle">
+            ՄԵՆՔ ՄՇՏԱՊԵՍ ԿԱՊԻ ՄԵՋ ԵՆՔ
+        </h2>
+
+        <span>
+            ZENIX — INTELLIGENCE BEYOND LIMITS
+        </span>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
+     ZENIX HELP CENTER PAGE
+========================================== -->
+
+<section id="helpPage"
+         class="page zenix-content-page zenix-about-page zenix-help-page"
+         hidden>
+
+    <button class="back-home" type="button" data-page="home">
+        <img src="images/home.png" alt="">
+        <span data-i18n="navigation.back">Գլխավոր էջ</span>
+    </button>
+
+    <!-- HELP HERO -->
+
+    <div class="zenix-about-hero">
+
+        <div class="zenix-about-logo">?</div>
+
+        <span class="zenix-about-eyebrow"
+              data-i18n="help.eyebrow">
+            ZENIX ՕԳՆՈՒԹՅԱՆ ԿԵՆՏՐՈՆ
+        </span>
+
+        <h2 data-i18n="help.title">
+            ՕԳՆՈՒԹՅԱՆ ԿԵՆՏՐՈՆ
+        </h2>
+
+        <p data-i18n="help.introduction">
+            Այստեղ կարող ես գտնել ZENIX-ի օգտագործման վերաբերյալ հաճախ տրվող հարցերի պատասխանները։
+        </p>
+
+    </div>
+
+    <!-- FAQ SECTION -->
+
+    <div class="zenix-help-content">
+
+        <div class="zenix-help-heading">
+            <h3 data-i18n="help.faqTitle">
+                ՀԱՃԱԽ ՏՐՎՈՂ ՀԱՐՑԵՐ
+            </h3>
         </div>
 
-        <div class="info">
-            🔊 VOICE<br>
-            <b>READY</b>
+        <div class="zenix-help-faq">
+
+            <details class="zenix-help-item">
+                <summary data-i18n="help.q1">Ի՞նչ է ZENIX-ը։</summary>
+                <div class="zenix-help-answer" data-i18n="help.a1">
+                    ZENIX-ը անձնական AI օգնական է։
+                </div>
+            </details>
+
+            <details class="zenix-help-item">
+                <summary data-i18n="help.q2">Ինչպե՞ս գրանցվել կամ մուտք գործել։</summary>
+                <div class="zenix-help-answer" data-i18n="help.a2">
+                    Բացիր մուտքի և գրանցման բաժինը։
+                </div>
+            </details>
+
+            <details class="zenix-help-item">
+                <summary data-i18n="help.q3">Ինչպե՞ս սկսել նոր զրույց։</summary>
+                <div class="zenix-help-answer" data-i18n="help.a3">
+                    Ստեղծիր նոր զրույց և գրիր հարցդ։
+                </div>
+            </details>
+
+            <details class="zenix-help-item">
+                <summary data-i18n="help.q4">Որտե՞ղ գտնեմ նախորդ զրույցները։</summary>
+                <div class="zenix-help-answer" data-i18n="help.a4">
+                    Բացիր Զրույցներ էջը։
+                </div>
+            </details>
+
+            <details class="zenix-help-item">
+                <summary data-i18n="help.q5">Ինչպե՞ս զրույց ավելացնել Սիրվածներում։</summary>
+                <div class="zenix-help-answer" data-i18n="help.a5">
+                    Ընտրիր Սիրվածներում ավելացնելու գործողությունը։
+                </div>
+            </details>
+
+            <details class="zenix-help-item">
+                <summary data-i18n="help.q6">Ինչպե՞ս փոխել ZENIX-ի լեզուն։</summary>
+                <div class="zenix-help-answer" data-i18n="help.a6">
+                    Լեզուն փոխիր Կարգավորումներ էջից։
+                </div>
+            </details>
+
+            <details class="zenix-help-item">
+                <summary data-i18n="help.q7">Ինչպե՞ս օգտագործել ձայնային հնարավորությունները։</summary>
+                <div class="zenix-help-answer" data-i18n="help.a7">
+                    Սեղմիր խոսափողի կոճակը։
+                </div>
+            </details>
+
+            <details class="zenix-help-item">
+                <summary data-i18n="help.q8">Կարո՞ղ է ZENIX-ը սխալվել։</summary>
+                <div class="zenix-help-answer" data-i18n="help.a8">
+                    Այո, կարևոր տեղեկությունները միշտ ստուգիր։
+                </div>
+            </details>
+
+            <details class="zenix-help-item">
+                <summary data-i18n="help.q9">Որտե՞ղ կարդամ անձնական տվյալների մշակման մասին։</summary>
+                <div class="zenix-help-answer" data-i18n="help.a9">
+                    Այցելիր Գաղտնիություն էջը։
+                </div>
+            </details>
+
         </div>
 
-        <div class="info">
-            ✨ VERSION<br>
-            <b>1.0</b>
-        </div>
+    </div>
 
-    </aside>
+    <!-- HELP FOOTER -->
 
-</div>
+    <div class="zenix-about-footer">
+
+        <h2 data-i18n="help.footerTitle">
+            ՉԳՏԱ՞Ր ՔՈ ՀԱՐՑԻ ՊԱՏԱՍԽԱՆԸ։
+        </h2>
+
+        <p data-i18n="help.footerText">
+            Լրացուցիչ տեղեկությունների համար այցելիր Կապ մեզ հետ էջը։
+        </p>
+
+        <span>ZENIX — INTELLIGENCE BEYOND LIMITS</span>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
+     ZENIX TERMS OF USE PAGE
+========================================== -->
+
+<section id="termsPage"
+         class="page zenix-content-page zenix-about-page zenix-terms-page"
+         hidden>
+
+    <button class="back-home" type="button" data-page="home">
+        <img src="images/home.png" alt="">
+        <span data-i18n="navigation.back">Գլխավոր էջ</span>
+    </button>
+
+    <!-- TERMS HERO -->
+
+    <div class="zenix-terms-hero">
+
+        <div class="zenix-terms-logo">§</div>
+
+        <span class="zenix-terms-eyebrow"
+              data-i18n="terms.eyebrow">
+            ZENIX ՕԳՏԱԳՈՐԾՄԱՆ ՊԱՅՄԱՆՆԵՐ
+        </span>
+
+        <h2 data-i18n="terms.title">
+            ՕԳՏԱԳՈՐԾՄԱՆ ՊԱՅՄԱՆՆԵՐ
+        </h2>
+
+        <p data-i18n="terms.introduction">
+            Այս էջում ներկայացված են ZENIX AI ծառայության օգտագործման հիմնական կանոնները։
+        </p>
+
+    </div>
+
+    <!-- TERMS CONTENT -->
+
+    <div class="zenix-terms-content">
+
+        <article class="zenix-terms-card">
+            <span class="zenix-terms-number">01</span>
+            <h3 data-i18n="terms.section1Title">1. Ընդհանուր դրույթներ</h3>
+            <p data-i18n="terms.section1Text"></p>
+        </article>
+
+        <article class="zenix-terms-card">
+            <span class="zenix-terms-number">02</span>
+            <h3 data-i18n="terms.section2Title">2. Օգտահաշվի ստեղծում և անվտանգություն</h3>
+            <p data-i18n="terms.section2Text"></p>
+        </article>
+
+        <article class="zenix-terms-card">
+            <span class="zenix-terms-number">03</span>
+            <h3 data-i18n="terms.section3Title">3. Ծառայության օգտագործման կանոններ</h3>
+            <p data-i18n="terms.section3Text"></p>
+        </article>
+
+        <article class="zenix-terms-card">
+            <span class="zenix-terms-number">04</span>
+            <h3 data-i18n="terms.section4Title">4. Օգտատիրոջ բովանդակություն</h3>
+            <p data-i18n="terms.section4Text"></p>
+        </article>
+
+        <article class="zenix-terms-card">
+            <span class="zenix-terms-number">05</span>
+            <h3 data-i18n="terms.section5Title">5. Արհեստական բանականության պատասխաններ</h3>
+            <p data-i18n="terms.section5Text"></p>
+        </article>
+
+        <article class="zenix-terms-card">
+            <span class="zenix-terms-number">06</span>
+            <h3 data-i18n="terms.section6Title">6. Մտավոր սեփականություն</h3>
+            <p data-i18n="terms.section6Text"></p>
+        </article>
+
+        <article class="zenix-terms-card">
+            <span class="zenix-terms-number">07</span>
+            <h3 data-i18n="terms.section7Title">7. Գաղտնիություն և անձնական տվյալներ</h3>
+            <p data-i18n="terms.section7Text"></p>
+        </article>
+
+        <article class="zenix-terms-card">
+            <span class="zenix-terms-number">08</span>
+            <h3 data-i18n="terms.section8Title">8. Երրորդ կողմի ծառայություններ</h3>
+            <p data-i18n="terms.section8Text"></p>
+        </article>
+
+        <article class="zenix-terms-card">
+            <span class="zenix-terms-number">09</span>
+            <h3 data-i18n="terms.section9Title">9. Ծառայության հասանելիություն և փոփոխություններ</h3>
+            <p data-i18n="terms.section9Text"></p>
+        </article>
+
+        <article class="zenix-terms-card">
+            <span class="zenix-terms-number">10</span>
+            <h3 data-i18n="terms.section10Title">10. Օգտագործման սահմանափակումներ և պատասխանատվություն</h3>
+            <p data-i18n="terms.section10Text"></p>
+        </article>
+
+        <article class="zenix-terms-card">
+            <span class="zenix-terms-number">11</span>
+            <h3 data-i18n="terms.section11Title">11. Պայմանների փոփոխություններ և կապ</h3>
+            <p data-i18n="terms.section11Text"></p>
+        </article>
+
+    </div>
+
+    <!-- TERMS FOOTER -->
+
+    <div class="zenix-terms-footer">
+
+        <h2 data-i18n="terms.footerTitle">
+            ՇՆՈՐՀԱԿԱԼՈՒԹՅՈՒՆ ZENIX-Ը ՕԳՏԱԳՈՐԾԵԼՈՒ ՀԱՄԱՐ
+        </h2>
+
+        <p data-i18n="terms.footerText">
+            ZENIX — INTELLIGENCE BEYOND LIMITS
+        </p>
+
+        <span>ZENIX ARTIFICIAL INTELLIGENCE</span>
+
+    </div>
+
+</section>
+
+
+</main>
+        <!-- RIGHT SIDEBAR -->
+        <aside class="rightbar">
+
+            <h3>⚡ ZENIX STATUS</h3>
+
+            <div class="info">
+                🧠 AI STATUS<br>
+                <b>ONLINE</b>
+            </div>
+
+            <div class="info">
+                🔊 VOICE<br>
+                <b>READY</b>
+            </div>
+
+            <div class="info">
+                ✨ VERSION<br>
+                <b>1.0</b>
+            </div>
+
+        </aside>
+
+    </div>
 
 
 <!-- LANGUAGE FILES -->
@@ -871,3 +2091,4 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
+

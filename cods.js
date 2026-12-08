@@ -1,8 +1,3 @@
-
-// ==========================================
-// ZENIX CONFIG
-// ==========================================
-
 // ==========================================
 // ZENIX CONFIG
 // ==========================================
@@ -12,6 +7,8 @@ const API_URL =
     window.location.hostname === "127.0.0.1"
         ? "http://localhost:3000"
         : "https://zenixorg-test.onrender.com";
+        let ZENIX_VOICE_INPUT_ENABLED = true;
+        let ZENIX_VOICE_OUTPUT_ENABLED = true;
 
 const robot = document.getElementById("robot");
 const mouth = document.querySelector(".robot-mouth");
@@ -29,6 +26,219 @@ const chatSearchInput = document.getElementById("chatSearchInput");
 const voiceBtn = document.getElementById("voiceBtn");
 const messages = document.getElementById("messages");
 
+// ZENIX CHAT ATTACHMENTS
+const attachBtn = document.getElementById("attachBtn");
+const chatFileInput = document.getElementById("chatFileInput");
+const chatAttachmentPreview = document.getElementById("chatAttachmentPreview");
+
+let zenixSelectedChatFiles = [];
+
+function isSupportedChatFile(file) {
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    const allowedExtensions = new Set([
+        "jpg", "jpeg", "png", "webp", "heic", "heif",
+        "pdf", "txt",
+        "mp4", "webm", "mov", "mpeg", "mpg", "3gp"
+    ]);
+
+    const allowedTypes = new Set([
+        "image/jpeg", "image/png", "image/webp",
+        "image/heic", "image/heif",
+        "application/pdf", "text/plain",
+        "video/mp4", "video/webm",
+        "video/quicktime", "video/mpeg", "video/3gpp"
+    ]);
+
+    return allowedTypes.has(file.type.toLowerCase()) ||
+        allowedExtensions.has(extension);
+}
+
+function formatChatFileSize(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) {
+        return (bytes / 1024).toFixed(1) + " KB";
+    }
+
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+}
+
+function renderChatAttachmentPreview(statusMessage = "") {
+    if (!chatAttachmentPreview) return;
+
+    chatAttachmentPreview.replaceChildren();
+
+    if (
+        zenixSelectedChatFiles.length === 0 &&
+        !statusMessage
+    ) {
+        chatAttachmentPreview.hidden = true;
+        return;
+    }
+
+    chatAttachmentPreview.hidden = false;
+
+    if (zenixSelectedChatFiles.length > 0) {
+        const heading = document.createElement("div");
+        heading.className = "zenix-attachment-heading";
+        heading.textContent =
+            "Կցված ֆայլեր (" + zenixSelectedChatFiles.length + ")";
+
+        chatAttachmentPreview.appendChild(heading);
+
+        const list = document.createElement("div");
+        list.className = "zenix-attachment-list";
+
+        zenixSelectedChatFiles.forEach((item, index) => {
+            const file = item.file;
+            const extension = file.name.split(".").pop().toLowerCase();
+
+            const card = document.createElement("div");
+            card.className = "zenix-attachment-item";
+
+            const media = document.createElement("div");
+            media.className = "zenix-attachment-media";
+
+            if (item.url && item.kind === "image") {
+                const image = document.createElement("img");
+                image.src = item.url;
+                image.alt = file.name;
+                image.loading = "lazy";
+                media.appendChild(image);
+
+            } else if (item.url && item.kind === "video") {
+                const video = document.createElement("video");
+                video.src = item.url;
+                video.muted = true;
+                video.preload = "metadata";
+                video.playsInline = true;
+                media.appendChild(video);
+
+            } else {
+                const label = document.createElement("span");
+                label.className = "zenix-attachment-file-icon";
+                label.textContent = extension.toUpperCase();
+                media.appendChild(label);
+            }
+
+            const details = document.createElement("div");
+            details.className = "zenix-attachment-details";
+
+            const name = document.createElement("span");
+            name.className = "zenix-attachment-name";
+            name.textContent = file.name;
+            name.title = file.name;
+
+            const size = document.createElement("small");
+            size.textContent = formatChatFileSize(file.size);
+
+            details.append(name, size);
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "zenix-attachment-remove";
+            remove.textContent = "×";
+            remove.title = "Հեռացնել ֆայլը";
+            remove.setAttribute("aria-label", "Հեռացնել " + file.name);
+
+            remove.addEventListener("click", () => {
+                const removed = zenixSelectedChatFiles.splice(index, 1)[0];
+
+                if (removed?.url) {
+                    URL.revokeObjectURL(removed.url);
+                }
+
+                renderChatAttachmentPreview();
+            });
+
+            card.append(media, details, remove);
+            list.appendChild(card);
+        });
+
+        chatAttachmentPreview.appendChild(list);
+    }
+
+    if (statusMessage) {
+        const status = document.createElement("div");
+        status.className = "zenix-attachment-status";
+        status.textContent = statusMessage;
+        chatAttachmentPreview.appendChild(status);
+    }
+}
+
+if (attachBtn && chatFileInput) {
+    attachBtn.addEventListener("click", () => {
+        chatFileInput.click();
+    });
+
+    chatFileInput.addEventListener("change", event => {
+        const files = Array.from(event.target.files || []);
+        let unsupportedCount = 0;
+
+        files.forEach(file => {
+            if (!isSupportedChatFile(file)) {
+                unsupportedCount++;
+                return;
+            }
+
+            const duplicate = zenixSelectedChatFiles.some(item =>
+                item.file.name === file.name &&
+                item.file.size === file.size &&
+                item.file.lastModified === file.lastModified
+            );
+
+            if (duplicate) return;
+
+            const extension = file.name.split(".").pop().toLowerCase();
+
+            const imageExtensions = new Set([
+                "jpg", "jpeg", "png", "webp", "heic", "heif"
+            ]);
+
+            const videoExtensions = new Set([
+                "mp4", "webm", "mov", "mpeg", "mpg", "3gp"
+            ]);
+
+            let kind = "document";
+
+            if (
+                file.type.startsWith("image/") ||
+                imageExtensions.has(extension)
+            ) {
+                kind = "image";
+            } else if (
+                file.type.startsWith("video/") ||
+                videoExtensions.has(extension)
+            ) {
+                kind = "video";
+            }
+
+            let url = null;
+
+            if (kind === "image" || kind === "video") {
+                url = URL.createObjectURL(file);
+            }
+
+            zenixSelectedChatFiles.push({
+                file,
+                url,
+                kind
+            });
+        });
+
+        chatFileInput.value = "";
+
+        renderChatAttachmentPreview(
+            unsupportedCount > 0
+                ? "Չաջակցվող ֆայլերի քանակը՝ " + unsupportedCount
+                : ""
+        );
+    });
+
+} else {
+    console.error("ZENIX: CHAT ATTACHMENT ELEMENTS NOT FOUND");
+}
+
 let talking = false;
 let busy = false;
 let history = [];
@@ -38,6 +248,8 @@ let recordedChunks = [];
 let listening = false;
 let starting = false;
 let micStartCancelled = false;
+let cancelActiveRecording = null;
+let activeVoiceAudio = null;
 
 // Base64-ը մեծացնում է տվյալների ծավալը, ուստի սահմանափակում ենք
 // ձայնագրության չափը՝ սերվերին չափազանց մեծ JSON հարցում չուղարկելու համար։
@@ -1037,7 +1249,39 @@ if (selectedVoice) {
 // ==========================================
 
 
+function stopVoiceOutput() {
+    const currentAudio = activeVoiceAudio;
+    activeVoiceAudio = null;
+
+    if (currentAudio) {
+        try {
+            currentAudio.pause();
+            currentAudio.currentTime = 0;
+        } catch (error) {
+            console.warn("ZENIX VOICE STOP ERROR:", error);
+        }
+
+        if (typeof currentAudio.onended === "function") {
+            currentAudio.onended();
+        }
+    }
+
+    try {
+        if (
+            "speechSynthesis" in window &&
+            typeof window.speechSynthesis.cancel === "function"
+        ) {
+            window.speechSynthesis.cancel();
+        }
+    } catch (error) {
+        console.warn("ZENIX BROWSER VOICE STOP ERROR:", error);
+    }
+
+    stopTalking();
+}
+
 async function speakReply(text) {
+    if (!ZENIX_VOICE_OUTPUT_ENABLED) return;
     let audioUrl = null;
     let audio = null;
 
@@ -1057,12 +1301,16 @@ const response = await fetch(API_URL + "/api/speech", {
     body: JSON.stringify({ text })
 });
 
+if (!ZENIX_VOICE_OUTPUT_ENABLED) return;
+
 if (response.status === 401) {
     logoutUser();
     return;
 }
 
         const responseText = await response.text();
+
+        if (!ZENIX_VOICE_OUTPUT_ENABLED) return;
 
         let data;
 
@@ -1124,6 +1372,7 @@ if (response.status === 401) {
 
         audioUrl = URL.createObjectURL(audioBlob);
         audio = new Audio(audioUrl);
+        activeVoiceAudio = audio;
 
         await new Promise((resolve, reject) => {
             let completed = false;
@@ -1132,6 +1381,10 @@ if (response.status === 401) {
                 if (completed) return;
 
                 completed = true;
+
+                if (activeVoiceAudio === audio) {
+                    activeVoiceAudio = null;
+                }
 
                 audio.onended = null;
                 audio.onerror = null;
@@ -1153,7 +1406,12 @@ if (response.status === 401) {
 
             audio.play()
                 .then(() => {
-                    startTalking();
+                    if (
+                        ZENIX_VOICE_OUTPUT_ENABLED &&
+                        activeVoiceAudio === audio
+                    ) {
+                        startTalking();
+                    }
                 })
                 .catch(error => {
                     finish(error);
@@ -1161,6 +1419,8 @@ if (response.status === 401) {
         });
 
     } catch (error) {
+        if (!ZENIX_VOICE_OUTPUT_ENABLED) return;
+
         console.warn(
             "GEMINI VOICE UNAVAILABLE. USING BROWSER VOICE:",
             error.message
@@ -1175,15 +1435,21 @@ if (response.status === 401) {
                 browserError
             );
 
-            addMessage(
-                "ZENIX-ը չկարողացավ խոսել։ Փորձիր կրկին 💙"
-            );
+            if (ZENIX_VOICE_OUTPUT_ENABLED) {
+                addMessage(
+                    "ZENIX-ը չկարողացավ խոսել։ Փորձիր կրկին 💙"
+                );
+            }
         }
 
     } finally {
         stopTalking();
 
         if (audio) {
+            if (activeVoiceAudio === audio) {
+                activeVoiceAudio = null;
+            }
+
             audio.onended = null;
             audio.onerror = null;
 
@@ -1209,7 +1475,7 @@ if (response.status === 401) {
 
 
 
-async function sendMessage() {
+async function sendMessage(source = "text") {
     if (!input || !messages || busy) return;
 
     const text = input.value.trim();
@@ -1332,8 +1598,12 @@ async function sendMessage() {
         // Այստեղ ավելացնում ենք միայն ZENIX-ի պատասխանը։
     addMessage(data.reply, "bot");
 
-void speakReply(data.reply);
-
+if (
+    source === "voice" &&
+    ZENIX_VOICE_OUTPUT_ENABLED
+) {
+    void speakReply(data.reply);
+}
     } catch (error) {
         console.error("ZENIX CHAT ERROR:", error);
 
@@ -1398,28 +1668,44 @@ function updateVoiceButton(isRecording) {
     const labels = {
         hy: {
             microphone: "Խոսափող",
-            stop: "Դադարեցնել ձայնագրությունը"
+            stop: "Դադարեցնել ձայնագրությունը",
+            disabled: "Մուտքային ձայնն անջատված է"
         },
         en: {
             microphone: "Microphone",
-            stop: "Stop recording"
+            stop: "Stop recording",
+            disabled: "Voice input is off"
         },
         ru: {
             microphone: "Микрофон",
-            stop: "Остановить запись"
+            stop: "Остановить запись",
+            disabled: "Входящий звук выключен"
         }
     };
 
     const currentLabels = labels[language] || labels.hy;
 
+    const inputEnabled = Boolean(ZENIX_VOICE_INPUT_ENABLED);
+
+    const buttonLabel = !inputEnabled
+        ? currentLabels.disabled
+        : isRecording
+            ? currentLabels.stop
+            : currentLabels.microphone;
+
+    voiceBtn.disabled = !inputEnabled;
+    voiceBtn.setAttribute("aria-disabled", String(!inputEnabled));
+    voiceBtn.setAttribute("aria-label", buttonLabel);
+
     voiceBtn.setAttribute(
-        "aria-label",
-        isRecording ? currentLabels.stop : currentLabels.microphone
+        "aria-pressed",
+        String(Boolean(inputEnabled && isRecording))
     );
 
-    voiceBtn.setAttribute("aria-pressed", String(Boolean(isRecording)));
-
-    voiceBtn.classList.toggle("listening", Boolean(isRecording));
+    voiceBtn.classList.toggle(
+        "listening",
+        Boolean(inputEnabled && isRecording)
+    );
 }
 
 
@@ -1428,7 +1714,9 @@ function updateVoiceButton(isRecording) {
 // ==========================================
 
 async function startListening() {
-    if (starting || listening) {
+    if (!ZENIX_VOICE_INPUT_ENABLED) return;
+
+    if (starting || listening || mediaRecorder) {
         return;
     }
 
@@ -1485,6 +1773,14 @@ async function startListening() {
         mediaRecorder = recorder;
 
         let recordingFailed = false;
+        let recordingCancelled = false;
+
+        const cancelThisRecording = () => {
+            recordingCancelled = true;
+        };
+
+        cancelActiveRecording = cancelThisRecording;
+
         let recordedBytes = 0;
         let sizeLimitReached = false;
 
@@ -1535,7 +1831,7 @@ async function startListening() {
 
         recorder.onstop = async () => {
             // Սահմանաչափի/սխալի դեպքում չենք ստեղծում լրացուցիչ մեծ Blob։
-            const audioBlob = recordingFailed
+            const audioBlob = (recordingFailed || recordingCancelled)
                 ? null
                 : new Blob(recordedChunks, {
                     type: recorder.mimeType || "audio/webm"
@@ -1549,11 +1845,20 @@ async function startListening() {
                 mediaRecorder = null;
             }
 
+            if (cancelActiveRecording === cancelThisRecording) {
+                cancelActiveRecording = null;
+            }
+
             listening = false;
 
         updateVoiceButton(false);
 
-            if (!recordingFailed && audioBlob && audioBlob.size > 0) {
+            if (
+                !recordingFailed &&
+                !recordingCancelled &&
+                audioBlob &&
+                audioBlob.size > 0
+            ) {
                 await sendAudioForTranscription(
                     audioBlob,
                     audioBlob.type
@@ -1581,10 +1886,7 @@ updateVoiceButton(true);
         recordedChunks = [];
         listening = false;
 
-        if (voiceBtn) {
-            voiceBtn.textContent = "🎤";
-            voiceBtn.classList.remove("listening");
-        }
+        updateVoiceButton(false);
 
         if (error.name === "NotAllowedError") {
             addMessage(
@@ -1613,7 +1915,11 @@ updateVoiceButton(true);
 
 // STOP LISTENING
 
-function stopListening() {
+function stopListening(discardRecording = false) {
+    if (discardRecording && cancelActiveRecording) {
+        cancelActiveRecording();
+    }
+
     if (starting) {
         micStartCancelled = true;
     }
@@ -1771,6 +2077,7 @@ async function convertRecordedAudioToWav(blob) {
 // ==========================================
 
 async function sendAudioForTranscription(blob, mimeType) {
+    if (!ZENIX_VOICE_INPUT_ENABLED) return;
     try {
         if (!blob || !blob.size) {
             throw new Error("EMPTY_AUDIO");
@@ -1783,6 +2090,8 @@ async function sendAudioForTranscription(blob, mimeType) {
         // WEBM / MP4 -> WAV
 
         const wavBlob = await convertRecordedAudioToWav(blob);
+
+        if (!ZENIX_VOICE_INPUT_ENABLED) return;
 
         // WAV -> BASE64
 
@@ -1811,6 +2120,8 @@ async function sendAudioForTranscription(blob, mimeType) {
 
             reader.readAsDataURL(wavBlob);
         });
+
+        if (!ZENIX_VOICE_INPUT_ENABLED) return;
 
         // GET AUTH TOKEN
 
@@ -1846,6 +2157,8 @@ async function sendAudioForTranscription(blob, mimeType) {
             return;
         }
 
+        if (!ZENIX_VOICE_INPUT_ENABLED) return;
+
         if (!response.ok || !data?.success) {
             throw new Error(
                 data?.error || "TRANSCRIPTION_FAILED"
@@ -1869,7 +2182,9 @@ async function sendAudioForTranscription(blob, mimeType) {
 
         // SEND THE RECOGNIZED TEXT TO ZENIX
 
-        await sendMessage();
+        if (!ZENIX_VOICE_INPUT_ENABLED) return;
+
+        await sendMessage("voice");
 
     } catch (error) {
         console.error("TRANSCRIPTION ERROR:", error);
@@ -1900,7 +2215,7 @@ async function sendAudioForTranscription(blob, mimeType) {
 
 // Խոսափողի կրկնվող listener-ը հեռացված է։
 
-
+// Duplicate voice listener removed; the single listener is registered above.
 // ==========================================
 // START ZENIX
 // ==========================================
@@ -1917,28 +2232,54 @@ waveRobot();
 (function initZenixNavigation() {
     "use strict";
 
-    const pages = {
-        home: document.getElementById("homePage"),
-        chats: document.getElementById("chatsPage"),
-        favorites: document.getElementById("favoritesPage"),
-        settings: document.getElementById("settingsPanel"),
-        about: document.getElementById("aboutPage"),
-    };
 
-    const titleKeys = {
-        home: "interface.title",
-        chats: "navigation.chats",
-        favorites: "navigation.favorites",
-        settings: "interface.settings",
-        about: "navigation.about",
-    };
+
+const pages = {
+    home: document.getElementById("homePage"),
+    chats: document.getElementById("chatsPage"),
+    favorites: document.getElementById("favoritesPage"),
+    settings: document.getElementById("settingsPanel"),
+    about: document.getElementById("aboutPage"),
+    buy: document.getElementById("buyPage"),
+    pricing: document.getElementById("pricingPage"),
+    privacy: document.getElementById("privacyPage"),
+    contact: document.getElementById("contactPage"),
+    help: document.getElementById("helpPage"),
+    terms: document.getElementById("termsPage")
+};
+
+
+
+
+const titleKeys = {
+    home: "interface.title",
+    chats: "navigation.chats",
+    favorites: "navigation.favorites",
+    settings: "interface.settings",
+    about: "navigation.about",
+    buy: "buy.title",
+    pricing: "pricing.title",
+    privacy: "privacy.title",
+    contact: "contact.title",
+    help: "help.title",
+    terms: "terms.title"
+};
+
+
 const fallbackTitles = {
     home: "Բարի գալուստ ZENIX",
     chats: "Զրույցներ",
     favorites: "Սիրվածներ",
     settings: "Կարգավորումներ",
-    about: "Մեր մասին"
+    about: "Մեր մասին",
+    buy: "Առնել",
+    pricing: "Գներ",
+    privacy: "Գաղտնիության քաղաքականություն",
+    contact: "Կապ մեզ հետ",
+    help: "Օգնության կենտրոն",
+    terms: "Օգտագործման պայմաններ"
 };
+
     const title = document.getElementById("pageTitle");
 
     const buttons = document.querySelectorAll(
@@ -3335,4 +3676,237 @@ document.querySelectorAll(
         "ZENIX APPEARANCE SETTINGS CONNECTED"
     );
 
+})();
+
+
+// ==========================================
+// ZENIX VOICE SETTINGS
+// INPUT + OUTPUT
+// ==========================================
+
+(function initZenixVoiceSettings() {
+    "use strict";
+
+    const inputToggle =
+        document.getElementById("voiceInputToggle");
+
+    const outputToggle =
+        document.getElementById("voiceOutputToggle");
+
+    const inputStatus =
+        document.getElementById("voiceInputStatus");
+
+    const outputStatus =
+        document.getElementById("voiceOutputStatus");
+
+    const title =
+        document.getElementById("voiceSettingsTitle");
+
+    const description =
+        document.getElementById("voiceSettingsDescription");
+
+    const inputTitle =
+        document.getElementById("voiceInputTitle");
+
+    const inputDescription =
+        document.getElementById("voiceInputDescription");
+
+    const outputTitle =
+        document.getElementById("voiceOutputTitle");
+
+    const outputDescription =
+        document.getElementById("voiceOutputDescription");
+
+    if (
+        !inputToggle ||
+        !outputToggle ||
+        !inputStatus ||
+        !outputStatus ||
+        !title ||
+        !description ||
+        !inputTitle ||
+        !inputDescription ||
+        !outputTitle ||
+        !outputDescription
+    ) {
+        console.error("ZENIX VOICE SETTINGS: Required elements missing");
+        return;
+    }
+
+    const STORAGE_KEYS = {
+        input: "zenix_voice_input",
+        output: "zenix_voice_output"
+    };
+
+    function readSetting(key) {
+        try {
+            const value = localStorage.getItem(key);
+
+            if (value === "true") return true;
+            if (value === "false") return false;
+
+            return true;
+        } catch (error) {
+            console.warn("ZENIX VOICE SETTINGS READ ERROR:", error);
+            return true;
+        }
+    }
+
+    function saveSetting(key, value) {
+        try {
+            localStorage.setItem(
+                key,
+                value ? "true" : "false"
+            );
+        } catch (error) {
+            console.warn("ZENIX VOICE SETTINGS SAVE ERROR:", error);
+        }
+    }
+
+    ZENIX_VOICE_INPUT_ENABLED =
+        readSetting(STORAGE_KEYS.input);
+
+    ZENIX_VOICE_OUTPUT_ENABLED =
+        readSetting(STORAGE_KEYS.output);
+
+    const translations = {
+        hy: {
+            title: "Ձայնային կարգավորումներ",
+            description: "Կառավարիր ZENIX-ի մուտքային և ելքային ձայնը",
+            inputTitle: "Մուտքային ձայն",
+            inputDescription: "Կառավարիր խոսափողի օգտագործումը",
+            outputTitle: "Ելքային ձայն",
+            outputDescription: "Կառավարիր ZENIX-ի պատասխանների հնչեցումը",
+            active: "Ակտիվ",
+            inactive: "Անջատված"
+        },
+
+        en: {
+            title: "Voice settings",
+            description: "Manage ZENIX input and output audio",
+            inputTitle: "Voice input",
+            inputDescription: "Control microphone access",
+            outputTitle: "Voice output",
+            outputDescription: "Control spoken ZENIX replies",
+            active: "Active",
+            inactive: "Off"
+        },
+
+        ru: {
+            title: "Голосовые настройки",
+            description: "Управляй входящим и исходящим звуком ZENIX",
+            inputTitle: "Входящий звук",
+            inputDescription: "Управление использованием микрофона",
+            outputTitle: "Исходящий звук",
+            outputDescription: "Управление озвучиванием ответов ZENIX",
+            active: "Включено",
+            inactive: "Выключено"
+        }
+    };
+
+    function getLabels() {
+        const language = String(
+            window.ZENIX_LANGUAGE?.getCurrentLanguage?.() ||
+            document.documentElement.lang ||
+            "hy"
+        ).slice(0, 2).toLowerCase();
+
+        return translations[language] || translations.hy;
+    }
+
+    function updateToggle(button, status, enabled, label, labels) {
+        button.setAttribute("aria-checked", String(enabled));
+        button.setAttribute("aria-label", label);
+
+        button.title =
+            label + ": " +
+            (enabled ? labels.active : labels.inactive);
+
+        button.classList.toggle("is-on", enabled);
+
+        status.textContent =
+            enabled ? labels.active : labels.inactive;
+
+        status.classList.toggle("is-inactive", !enabled);
+    }
+
+    function applyVoiceSettings() {
+        const labels = getLabels();
+
+        title.textContent = labels.title;
+        description.textContent = labels.description;
+
+        inputTitle.textContent = labels.inputTitle;
+        inputDescription.textContent = labels.inputDescription;
+
+        outputTitle.textContent = labels.outputTitle;
+        outputDescription.textContent = labels.outputDescription;
+
+        updateToggle(
+            inputToggle,
+            inputStatus,
+            ZENIX_VOICE_INPUT_ENABLED,
+            labels.inputTitle,
+            labels
+        );
+
+        updateToggle(
+            outputToggle,
+            outputStatus,
+            ZENIX_VOICE_OUTPUT_ENABLED,
+            labels.outputTitle,
+            labels
+        );
+
+        if (
+            !ZENIX_VOICE_INPUT_ENABLED &&
+            (starting || listening || mediaRecorder)
+        ) {
+            stopListening(true);
+        }
+
+        updateVoiceButton(Boolean(listening));
+
+        if (!ZENIX_VOICE_OUTPUT_ENABLED) {
+            stopVoiceOutput();
+        }
+    }
+
+    inputToggle.addEventListener("click", () => {
+        ZENIX_VOICE_INPUT_ENABLED =
+            !ZENIX_VOICE_INPUT_ENABLED;
+
+        saveSetting(
+            STORAGE_KEYS.input,
+            ZENIX_VOICE_INPUT_ENABLED
+        );
+
+        applyVoiceSettings();
+    });
+
+    outputToggle.addEventListener("click", () => {
+        ZENIX_VOICE_OUTPUT_ENABLED =
+            !ZENIX_VOICE_OUTPUT_ENABLED;
+
+        saveSetting(
+            STORAGE_KEYS.output,
+            ZENIX_VOICE_OUTPUT_ENABLED
+        );
+
+        applyVoiceSettings();
+    });
+
+    const languageSelect =
+        document.getElementById("languageSelect");
+
+    if (languageSelect) {
+        languageSelect.addEventListener(
+            "change",
+            applyVoiceSettings
+        );
+    }
+
+    applyVoiceSettings();
+
+    console.log("ZENIX VOICE SETTINGS CONNECTED");
 })();

@@ -1,0 +1,44 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg"
+     width="64"
+     height="64"
+     viewBox="0 0 64 64"
+     fill="none">
+
+    <defs>
+        <linearGradient id="neon"
+            x1="8" y1="7"
+            x2="56" y2="58"
+            gradientUnits="userSpaceOnUse">
+            <stop stop-color="#48F0FF"/>
+            <stop offset=".55" stop-color="#159FFF"/>
+            <stop offset="1" stop-color="#8178FF"/>
+        </linearGradient>
+
+        <filter id="glow"
+            x="-30%" y="-30%"
+            width="160%" height="160%">
+            <feGaussianBlur
+                in="SourceGraphic"
+                stdDeviation="1.7"
+                result="blur"/>
+            <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+        </filter>
+    </defs>
+
+    <g stroke="url(#neon)"
+       stroke-width="3"
+       stroke-linecap="round"
+       stroke-linejoin="round"
+       filter="url(#glow)">
+
+        <g>
+  <path d="M12 11h27a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8H25l-11 8v-8h-2a8 8 0 0 1-8-8V19a8 8 0 0 1 8-8Z"/>
+  <path d="M25 25h13M18 25h1M18 32h19"/>
+  <path d="M29 39v5l7-5"/>
+</g>
+
+    </g>
+</svg>
