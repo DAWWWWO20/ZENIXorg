@@ -15452,3 +15452,3093 @@ html:not(.zenix-no-neon) {
     content: none !important;
     display: none !important;
 }
+
+/* ==========================================
+   ZENIX BUY PAGE — NEW DESIGN
+========================================== */
+
+#buyPage .zenix-about-hero {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    max-width: 900px;
+    min-height: 340px;
+
+    margin: 45px auto;
+    padding: 55px 35px;
+
+    box-sizing: border-box;
+    text-align: center;
+
+    background: linear-gradient(
+        145deg,
+        rgba(0, 213, 255, 0.09),
+        rgba(8, 18, 36, 0.82)
+    );
+
+    border: 1px solid rgba(0, 213, 255, 0.28);
+    border-radius: 24px;
+
+    box-shadow:
+        0 0 25px rgba(0, 213, 255, 0.08),
+        inset 0 0 25px rgba(0, 213, 255, 0.025);
+
+    overflow: hidden;
+}
+
+#buyPage .zenix-about-hero p {
+    position: relative;
+    z-index: 1;
+
+    max-width: 650px;
+    margin: 0 auto;
+
+    color: #e4f7ff;
+
+    font-size: clamp(17px, 2vw, 22px);
+    font-weight: 500;
+    line-height: 1.9;
+
+    text-align: center;
+}
+
+/* SUBTLE NEON EFFECT */
+
+#buyPage .zenix-about-hero::before {
+    content: "";
+
+    position: absolute;
+
+    width: 220px;
+    height: 220px;
+
+    top: -120px;
+    right: -90px;
+
+    background: rgba(0, 213, 255, 0.10);
+    filter: blur(65px);
+
+    pointer-events: none;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 750px) {
+
+    #buyPage .zenix-about-hero {
+        min-height: 260px;
+
+        margin: 25px auto;
+        padding: 35px 22px;
+
+        border-radius: 18px;
+    }
+
+    #buyPage .zenix-about-hero p {
+        font-size: 16px;
+        line-height: 1.8;
+    }
+
+}
+/* SVG պատկերակի ճիշտ չափսը մենյուի մեջ */
+.zenix-nav-btn svg.nav-icon {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    color: var(--cyan);
+    transition: 0.25s ease;
+}
+
+/* «Առնել» կոճակի հատուկ ընդգծում (ըստ ցանկության) */
+.zenix-buy-btn {
+    margin-top: 6px;
+    border-color: rgba(0, 234, 255, 0.25);
+    background: linear-gradient(100deg, rgba(0, 234, 255, 0.08), rgba(22, 139, 255, 0.05));
+}
+
+.zenix-buy-btn:hover {
+    border-color: var(--cyan);
+    background: linear-gradient(100deg, rgba(0, 234, 255, 0.2), rgba(22, 139, 255, 0.15));
+    box-shadow: 0 0 20px rgba(0, 234, 255, 0.25);
+}
+
+.zenix-buy-btn:hover svg.nav-icon {
+    filter: drop-shadow(0 0 6px var(--cyan));
+    transform: scale(1.08);
+}
+/* Որպեսզի «Առնել» բառը ճիշտ նույն գծից սկսվի, ինչ մյուսները */
+.zenix-navigation .nav-icon-box {
+    margin-right: 6px; /* Եթե դեռ մի փոքր տարբերություն լինի, փոխեք 4px կամ 8px */
+}
+.zenix-buy-hero h2 {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: none; /* Չի դարձնի մեծատառ, կմնա գեղեցիկ՝ «Առնել» */
+}
+/* ==========================================
+   ZENIX BUY MENU — MATCH OTHER MENU BUTTONS
+========================================== */
+
+.sidebar .zenix-nav-btn[data-page="buy"] {
+    position: relative;
+}
+
+/* BOTTOM CYAN LINE */
+
+.sidebar .zenix-nav-btn[data-page="buy"]::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 4px;
+
+    height: 1px;
+    pointer-events: none;
+
+    opacity: 0;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(95, 220, 255, .8),
+        transparent
+    );
+
+    transform: scaleX(.25);
+    transition: transform .28s ease, opacity .28s ease;
+}
+
+/* HOVER AND ACTIVE */
+
+.sidebar .zenix-nav-btn[data-page="buy"]:hover::after,
+.sidebar .zenix-nav-btn[data-page="buy"].active::after {
+    opacity: .9;
+    transform: scaleX(1);
+}
+/* ==========================================
+   ZENIX — UNIFIED SIDEBAR MENU
+   ALL 6 BUTTONS
+========================================== */
+
+/* COMMON BUTTON STYLE */
+
+.sidebar nav.zenix-navigation > .zenix-nav-btn[data-page] {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    min-height: 48px;
+    box-sizing: border-box;
+
+    border: 1px solid rgba(110, 145, 175, .18) !important;
+    border-radius: 12px;
+
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+
+    transition:
+        background .25s ease,
+        border-color .25s ease,
+        transform .25s ease,
+        color .25s ease;
+}
+
+/* ALL ICONS */
+
+.sidebar nav.zenix-navigation > .zenix-nav-btn img.nav-icon {
+    display: block;
+    width: 24px !important;
+    height: 24px !important;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* HOVER */
+
+.sidebar nav.zenix-navigation > .zenix-nav-btn[data-page]:hover {
+    background: rgba(110, 145, 175, .09) !important;
+    border-color: rgba(100, 145, 185, .4) !important;
+    transform: translateX(3px);
+    box-shadow: none !important;
+}
+
+/* ACTIVE BUTTON */
+
+.sidebar nav.zenix-navigation > .zenix-nav-btn[data-page].active {
+    background: linear-gradient(
+        100deg,
+        #17466a,
+        #12314b
+    ) !important;
+
+    border-color: #6c9fc4 !important;
+    box-shadow: none !important;
+}
+
+/* BOTTOM CYAN LINE — ALL 6 BUTTONS */
+
+.sidebar nav.zenix-navigation > .zenix-nav-btn[data-page]::after {
+    content: "";
+    position: absolute;
+
+    left: 12px;
+    right: 12px;
+    bottom: 4px;
+
+    height: 1px;
+    pointer-events: none;
+
+    opacity: 0;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(95, 220, 255, .8),
+        transparent
+    );
+
+    transform: scaleX(.25);
+
+    transition:
+        transform .28s ease,
+        opacity .28s ease;
+}
+
+/* SHOW LINE ON HOVER AND ACTIVE */
+
+.sidebar nav.zenix-navigation > .zenix-nav-btn[data-page]:hover::after,
+.sidebar nav.zenix-navigation > .zenix-nav-btn[data-page].active::after {
+    opacity: .9;
+    transform: scaleX(1);
+}
+
+/* LIGHT THEME */
+
+html[data-theme="light"] .sidebar nav.zenix-navigation > .zenix-nav-btn[data-page] {
+    border-color: rgba(75, 110, 145, .16) !important;
+}
+
+html[data-theme="light"] .sidebar nav.zenix-navigation > .zenix-nav-btn[data-page]:hover {
+    background: #eaf3fb !important;
+    border-color: #a8c4dc !important;
+}
+
+html[data-theme="light"] .sidebar nav.zenix-navigation > .zenix-nav-btn[data-page].active {
+    background: #e1edf8 !important;
+    border-color: #8bb4d5 !important;
+}/* ==========================================
+   ZENIX — LIGHT BLUE MENU ICONS
+   EXCLUDE HOME, CHATS, FAVORITES
+   ICONS ONLY — NO BACKGROUND CHANGES
+========================================== */
+
+.sidebar nav.zenix-navigation
+> .zenix-nav-btn:not([data-page="home"])
+:not([data-page="chats"])
+:not([data-page="favorites"])
+img.nav-icon {
+    filter:
+        brightness(0)
+        saturate(100%)
+        invert(80%)
+        sepia(25%)
+        saturate(1200%)
+        hue-rotate(170deg)
+        brightness(105%)
+        contrast(100%) !important;
+}
+
+/* ==========================================
+   ZENIX — CONTACT / SUPPORT PAGE
+========================================== */
+
+#contactPage .zenix-contact-link {
+    display: inline-block;
+    max-width: 100%;
+    margin-top: 14px;
+    color: #8be8f5;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition:
+        color .25s ease,
+        text-shadow .25s ease;
+}
+
+#contactPage .zenix-contact-link:hover {
+    color: #c0f7ff;
+    text-shadow: 0 0 10px rgba(95, 220, 255, .35);
+}
+
+#contactPage .zenix-about-card {
+    min-width: 0;
+}
+
+#contactPage .zenix-about-card p {
+    line-height: 1.8;
+}
+
+@media (max-width: 750px) {
+    #contactPage .zenix-contact-link {
+        font-size: 14px;
+    }
+}
+
+/* ==========================================================
+   ZENIX HELP CENTER — PREMIUM NEON DESIGN
+   Isolated styles — does not replace existing page styles
+========================================================== */
+
+/* MAIN PAGE */
+
+.zenix-help-page {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    max-width: 1240px;
+    min-width: 0;
+    margin-inline: auto;
+    padding: clamp(16px, 3vw, 38px);
+    overflow-x: clip;
+    color: #eafaff;
+    box-sizing: border-box;
+}
+
+.zenix-help-page *,
+.zenix-help-page *::before,
+.zenix-help-page *::after {
+    box-sizing: border-box;
+}
+
+
+/* SIDEBAR HELP ICON */
+
+.sidebar nav.zenix-navigation
+button.zenix-nav-btn[data-page="help"] .nav-icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    filter:
+        drop-shadow(0 0 4px rgba(0, 220, 255, .65))
+        drop-shadow(0 0 9px rgba(0, 140, 255, .25));
+    transition:
+        transform .25s ease,
+        filter .25s ease;
+}
+
+.sidebar nav.zenix-navigation
+button.zenix-nav-btn[data-page="help"]:hover .nav-icon {
+    transform: scale(1.12);
+    filter:
+        drop-shadow(0 0 7px rgba(0, 235, 255, .9))
+        drop-shadow(0 0 13px rgba(0, 140, 255, .5));
+}
+
+.sidebar nav.zenix-navigation
+button.zenix-nav-btn[data-page="help"].active {
+    border-color: rgba(0, 220, 255, .55) !important;
+    background: linear-gradient(
+        110deg,
+        rgba(0, 190, 255, .18),
+        rgba(60, 100, 255, .12)
+    ) !important;
+    box-shadow:
+        0 0 16px rgba(0, 190, 255, .12),
+        inset 0 0 16px rgba(0, 190, 255, .06) !important;
+}
+
+
+/* BACK HOME BUTTON */
+
+.zenix-help-page .back-home {
+    margin: 0 0 24px;
+    transition:
+        transform .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease;
+}
+
+.zenix-help-page .back-home:hover {
+    transform: translateY(-2px);
+    border-color: rgba(0, 220, 255, .55);
+    box-shadow: 0 0 18px rgba(0, 190, 255, .14);
+}
+
+
+/* HERO SECTION */
+
+.zenix-help-page .zenix-about-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 19px;
+    width: 100%;
+    min-height: 310px;
+    margin: 0 auto 38px;
+    padding: clamp(34px, 5vw, 62px) clamp(20px, 4vw, 48px);
+    text-align: center;
+
+    border: 1px solid rgba(0, 220, 255, .28);
+    border-radius: 30px;
+
+    background:
+        radial-gradient(
+            ellipse at 15% 15%,
+            rgba(0, 190, 255, .17),
+            transparent 46%
+        ),
+        radial-gradient(
+            ellipse at 88% 85%,
+            rgba(85, 80, 255, .17),
+            transparent 45%
+        ),
+        linear-gradient(
+            135deg,
+            rgba(8, 31, 56, .97),
+            rgba(8, 19, 43, .97)
+        );
+
+    box-shadow:
+        0 18px 55px rgba(0, 0, 0, .22),
+        0 0 35px rgba(0, 185, 255, .07),
+        inset 0 0 35px rgba(0, 190, 255, .045);
+}
+
+.zenix-help-page .zenix-about-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -110px;
+    left: -90px;
+    width: 270px;
+    height: 270px;
+    border-radius: 50%;
+    background: rgba(0, 190, 255, .13);
+    filter: blur(45px);
+    pointer-events: none;
+}
+
+.zenix-help-page .zenix-about-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -110px;
+    bottom: -130px;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: rgba(90, 80, 255, .12);
+    filter: blur(50px);
+    pointer-events: none;
+}
+
+
+/* HELP CENTER LOGO */
+
+.zenix-help-page .zenix-about-logo {
+    display: grid;
+    place-items: center;
+    width: 78px;
+    height: 78px;
+    flex: 0 0 78px;
+
+    border: 1px solid rgba(0, 225, 255, .65);
+    border-radius: 24px;
+
+    color: #72efff;
+    background: linear-gradient(
+        145deg,
+        rgba(0, 190, 255, .19),
+        rgba(65, 95, 255, .15)
+    );
+
+    font-size: 2.7rem;
+    font-weight: 800;
+
+    box-shadow:
+        0 0 15px rgba(0, 220, 255, .24),
+        0 0 35px rgba(0, 170, 255, .14),
+        inset 0 0 18px rgba(0, 210, 255, .12);
+
+    text-shadow: 0 0 15px rgba(0, 220, 255, .75);
+}
+
+
+/* HERO TEXT */
+
+.zenix-help-page .zenix-about-eyebrow {
+    color: #52e6ff;
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .22em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.zenix-help-page .zenix-about-hero h2 {
+    max-width: 900px;
+    margin: 0;
+
+    color: #f1fcff;
+    font-size: clamp(1.65rem, 4.2vw, 2.65rem);
+    font-weight: 900;
+    line-height: 1.25;
+    letter-spacing: .025em;
+    text-align: center;
+
+    text-shadow:
+        0 0 9px rgba(0, 220, 255, .48),
+        0 0 30px rgba(0, 150, 255, .25);
+}
+
+.zenix-help-page .zenix-about-hero p {
+    max-width: 750px;
+    margin: 0;
+
+    color: #c2deed;
+    font-size: clamp(.94rem, 1.4vw, 1.08rem);
+    font-weight: 400;
+    line-height: 1.9;
+    text-align: center;
+}
+
+
+/* FAQ MAIN CONTENT */
+
+.zenix-help-content {
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+}
+
+.zenix-help-heading {
+    margin: 0 0 23px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid rgba(0, 205, 255, .19);
+}
+
+.zenix-help-heading h3 {
+    position: relative;
+    margin: 0;
+    padding-left: 16px;
+
+    color: #6beaff;
+    font-size: clamp(1.05rem, 2vw, 1.35rem);
+    font-weight: 850;
+    line-height: 1.5;
+    letter-spacing: .055em;
+}
+
+.zenix-help-heading h3::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 0;
+    width: 3px;
+
+    border-radius: 5px;
+    background: #36dcff;
+    box-shadow: 0 0 12px rgba(0, 220, 255, .8);
+}
+
+
+/* FAQ LIST */
+
+.zenix-help-faq {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    width: 100%;
+}
+
+
+/* FAQ CARD */
+
+.zenix-help-item {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+
+    border: 1px solid rgba(0, 205, 255, .19);
+    border-radius: 17px;
+
+    background: linear-gradient(
+        120deg,
+        rgba(12, 35, 60, .88),
+        rgba(10, 24, 48, .94)
+    );
+
+    box-shadow:
+        0 7px 24px rgba(0, 0, 0, .13),
+        inset 0 0 17px rgba(0, 170, 255, .025);
+
+    transition:
+        border-color .25s ease,
+        background .25s ease,
+        box-shadow .25s ease,
+        transform .25s ease;
+}
+
+.zenix-help-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(0, 220, 255, .43);
+
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, .2),
+        0 0 19px rgba(0, 190, 255, .08);
+}
+
+.zenix-help-item[open] {
+    border-color: rgba(0, 220, 255, .48);
+
+    background: linear-gradient(
+        125deg,
+        rgba(10, 42, 70, .97),
+        rgba(12, 26, 53, .98)
+    );
+
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, .19),
+        0 0 22px rgba(0, 190, 255, .10),
+        inset 0 0 20px rgba(0, 190, 255, .045);
+}
+
+
+/* QUESTION */
+
+.zenix-help-item summary {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    min-height: 72px;
+    padding: 19px 24px;
+
+    color: #e9faff;
+    font-size: clamp(.94rem, 1.45vw, 1.08rem);
+    font-weight: 750;
+    line-height: 1.6;
+
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+
+    transition:
+        color .2s ease,
+        background .2s ease;
+}
+
+.zenix-help-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.zenix-help-item summary::marker {
+    content: "";
+}
+
+.zenix-help-item summary::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+
+    width: 3px;
+    height: 0;
+
+    border-radius: 5px;
+    background: #42e4ff;
+    box-shadow: 0 0 12px rgba(0, 220, 255, .75);
+
+    transform: translateY(-50%);
+    transition: height .25s ease;
+}
+
+.zenix-help-item[open] summary::before {
+    height: 48%;
+}
+
+.zenix-help-item summary::after {
+    content: "+";
+    display: grid;
+    place-items: center;
+
+    width: 31px;
+    height: 31px;
+    flex: 0 0 31px;
+
+    border: 1px solid rgba(0, 220, 255, .35);
+    border-radius: 10px;
+
+    color: #55e6ff;
+    background: rgba(0, 190, 255, .09);
+
+    font-size: 1.35rem;
+    font-weight: 500;
+    line-height: 1;
+
+    box-shadow: 0 0 10px rgba(0, 190, 255, .08);
+
+    transition:
+        transform .25s ease,
+        background .25s ease,
+        box-shadow .25s ease;
+}
+
+.zenix-help-item[open] summary::after {
+    content: "−";
+    transform: rotate(180deg);
+
+    color: #ffffff;
+    background: rgba(0, 190, 255, .24);
+    box-shadow: 0 0 14px rgba(0, 210, 255, .2);
+}
+
+.zenix-help-item summary:hover {
+    color: #72edff;
+    background: rgba(0, 190, 255, .035);
+}
+
+.zenix-help-item summary:focus-visible {
+    outline: 2px solid #36dfff;
+    outline-offset: -4px;
+    border-radius: 13px;
+}
+
+
+/* FAQ ANSWER */
+
+.zenix-help-answer {
+    padding: 18px 65px 24px 24px;
+
+    border-top: 1px solid rgba(0, 205, 255, .13);
+
+    color: #bcd5e5;
+    font-size: .96rem;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+
+    animation: zenixHelpAnswerEnter .25s ease both;
+}
+
+@keyframes zenixHelpAnswerEnter {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* HELP FOOTER */
+
+.zenix-help-page .zenix-about-footer {
+    max-width: 980px;
+    margin: 38px auto 5px;
+    padding: 30px 20px 20px;
+
+    border-top: 1px solid rgba(0, 205, 255, .2);
+    text-align: center;
+}
+
+.zenix-help-page .zenix-about-footer h2 {
+    margin: 0 0 13px;
+
+    color: #6beaff;
+    font-size: clamp(1.05rem, 2.5vw, 1.45rem);
+    font-weight: 900;
+    line-height: 1.5;
+
+    text-shadow: 0 0 15px rgba(0, 205, 255, .23);
+}
+
+.zenix-help-page .zenix-about-footer p {
+    max-width: 650px;
+    margin: 0 auto 19px;
+
+    color: #bed6e4;
+    font-size: .96rem;
+    line-height: 1.85;
+}
+
+.zenix-help-page .zenix-about-footer > span {
+    display: block;
+    margin-top: 22px;
+
+    color: #55dff7;
+    font-size: .72rem;
+    font-weight: 750;
+    letter-spacing: .17em;
+}
+
+
+/* LIGHT THEME */
+
+html[data-theme="light"] .zenix-help-page {
+    color: #17334b;
+}
+
+html[data-theme="light"] .zenix-help-page .zenix-about-hero {
+    border-color: rgba(0, 145, 205, .25);
+
+    background:
+        radial-gradient(
+            ellipse at 15% 15%,
+            rgba(0, 190, 255, .12),
+            transparent 48%
+        ),
+        radial-gradient(
+            ellipse at 88% 85%,
+            rgba(100, 110, 255, .10),
+            transparent 45%
+        ),
+        linear-gradient(
+            135deg,
+            #effaff,
+            #e9f2ff
+        );
+
+    box-shadow:
+        0 15px 38px rgba(40, 90, 130, .09),
+        inset 0 0 25px rgba(0, 170, 255, .035);
+}
+
+html[data-theme="light"] .zenix-help-page .zenix-about-hero h2 {
+    color: #123956;
+    text-shadow: 0 0 14px rgba(0, 170, 220, .13);
+}
+
+html[data-theme="light"] .zenix-help-page .zenix-about-hero p {
+    color: #47677e;
+}
+
+html[data-theme="light"] .zenix-help-item {
+    border-color: rgba(0, 140, 190, .18);
+    background: linear-gradient(120deg, #ffffff, #f2f9ff);
+
+    box-shadow: 0 6px 20px rgba(30, 90, 130, .055);
+}
+
+html[data-theme="light"] .zenix-help-item:hover {
+    border-color: rgba(0, 155, 205, .4);
+}
+
+html[data-theme="light"] .zenix-help-item[open] {
+    background: linear-gradient(120deg, #effaff, #f4f6ff);
+    border-color: rgba(0, 155, 205, .42);
+}
+
+html[data-theme="light"] .zenix-help-item summary {
+    color: #173c58;
+}
+
+html[data-theme="light"] .zenix-help-item summary:hover {
+    color: #008ebd;
+}
+
+html[data-theme="light"] .zenix-help-answer {
+    color: #4c687d;
+    border-color: rgba(0, 145, 195, .16);
+}
+
+html[data-theme="light"] .zenix-help-page .zenix-about-footer p {
+    color: #536f83;
+}
+
+
+/* TABLET */
+
+@media (max-width: 900px) {
+    .zenix-help-page {
+        padding: 22px;
+    }
+
+    .zenix-help-page .zenix-about-hero {
+        min-height: 280px;
+        margin-bottom: 30px;
+    }
+
+    .zenix-help-faq {
+        gap: 11px;
+    }
+
+    .zenix-help-item summary {
+        min-height: 67px;
+        padding: 17px 20px;
+    }
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .zenix-help-page {
+        padding: 14px;
+    }
+
+    .zenix-help-page .back-home {
+        margin-bottom: 17px;
+    }
+
+    .zenix-help-page .zenix-about-hero {
+        min-height: 245px;
+        gap: 15px;
+        margin-bottom: 27px;
+        padding: 28px 17px;
+        border-radius: 23px;
+    }
+
+    .zenix-help-page .zenix-about-logo {
+        width: 65px;
+        height: 65px;
+        flex-basis: 65px;
+        border-radius: 19px;
+        font-size: 2.2rem;
+    }
+
+    .zenix-help-page .zenix-about-eyebrow {
+        font-size: .64rem;
+        letter-spacing: .13em;
+    }
+
+    .zenix-help-page .zenix-about-hero h2 {
+        font-size: clamp(1.45rem, 7vw, 1.9rem);
+    }
+
+    .zenix-help-page .zenix-about-hero p {
+        font-size: .91rem;
+        line-height: 1.75;
+    }
+
+    .zenix-help-heading {
+        margin-bottom: 17px;
+        padding-bottom: 13px;
+    }
+
+    .zenix-help-heading h3 {
+        font-size: 1rem;
+    }
+
+    .zenix-help-faq {
+        gap: 10px;
+    }
+
+    .zenix-help-item {
+        border-radius: 14px;
+    }
+
+    .zenix-help-item summary {
+        min-height: 63px;
+        gap: 12px;
+        padding: 15px 15px;
+        font-size: .91rem;
+        line-height: 1.55;
+    }
+
+    .zenix-help-item summary::after {
+        width: 28px;
+        height: 28px;
+        flex-basis: 28px;
+        border-radius: 9px;
+        font-size: 1.2rem;
+    }
+
+    .zenix-help-answer {
+        padding: 14px 16px 19px;
+        font-size: .89rem;
+        line-height: 1.8;
+    }
+
+    .zenix-help-page .zenix-about-footer {
+        margin-top: 27px;
+        padding: 25px 12px 15px;
+    }
+
+    .zenix-help-page .zenix-about-footer p {
+        font-size: .9rem;
+    }
+
+    .zenix-help-page .zenix-about-footer > span {
+        font-size: .62rem;
+        letter-spacing: .12em;
+    }
+}
+
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+    .zenix-help-page {
+        padding: 11px;
+    }
+
+    .zenix-help-item summary {
+        padding: 13px 12px;
+        font-size: .86rem;
+    }
+
+    .zenix-help-item summary::after {
+        width: 26px;
+        height: 26px;
+        flex-basis: 26px;
+    }
+
+    .zenix-help-answer {
+        padding: 13px;
+        font-size: .86rem;
+    }
+}
+
+
+/* ACCESSIBILITY — REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+    .zenix-help-page *,
+    .zenix-help-page *::before,
+    .zenix-help-page *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* ==========================================================
+   ZENIX TERMS OF USE — PREMIUM NEON DESIGN
+   Isolated page styles
+========================================================== */
+
+.zenix-terms-page {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    max-width: 1240px;
+    min-width: 0;
+    margin-inline: auto;
+    padding: clamp(16px, 3vw, 38px);
+    overflow-x: clip;
+    color: #eafaff;
+}
+
+.zenix-terms-page *,
+.zenix-terms-page *::before,
+.zenix-terms-page *::after {
+    box-sizing: border-box;
+}
+
+
+/* SIDEBAR ICON */
+
+.sidebar nav.zenix-navigation
+button[data-page="terms"] .nav-icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 7px rgba(0, 210, 255, .6));
+    transition: transform .25s ease, filter .25s ease;
+}
+
+.sidebar nav.zenix-navigation
+button[data-page="terms"]:hover .nav-icon {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 12px rgba(0, 230, 255, .9));
+}
+
+.sidebar nav.zenix-navigation
+button[data-page="terms"].active {
+    border-color: rgba(0, 220, 255, .55) !important;
+    background: linear-gradient(
+        110deg,
+        rgba(0, 190, 255, .18),
+        rgba(70, 95, 255, .12)
+    ) !important;
+    box-shadow: 0 0 16px rgba(0, 190, 255, .12) !important;
+}
+
+
+/* BACK BUTTON */
+
+.zenix-terms-page .back-home {
+    margin: 0 0 24px;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.zenix-terms-page .back-home:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 18px rgba(0, 190, 255, .15);
+}
+
+
+/* HERO */
+
+.zenix-terms-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 19px;
+
+    width: 100%;
+    min-height: 310px;
+    margin: 0 auto 38px;
+    padding: clamp(34px, 5vw, 62px) clamp(20px, 4vw, 48px);
+
+    text-align: center;
+
+    border: 1px solid rgba(0, 220, 255, .28);
+    border-radius: 30px;
+
+    background:
+        radial-gradient(
+            ellipse at 15% 15%,
+            rgba(0, 190, 255, .17),
+            transparent 46%
+        ),
+        radial-gradient(
+            ellipse at 88% 85%,
+            rgba(85, 80, 255, .17),
+            transparent 45%
+        ),
+        linear-gradient(
+            135deg,
+            rgba(8, 31, 56, .97),
+            rgba(8, 19, 43, .97)
+        );
+
+    box-shadow:
+        0 18px 55px rgba(0, 0, 0, .22),
+        0 0 35px rgba(0, 185, 255, .07),
+        inset 0 0 35px rgba(0, 190, 255, .045);
+}
+
+.zenix-terms-hero::before,
+.zenix-terms-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    filter: blur(45px);
+    pointer-events: none;
+}
+
+.zenix-terms-hero::before {
+    top: -110px;
+    left: -90px;
+    background: rgba(0, 190, 255, .13);
+}
+
+.zenix-terms-hero::after {
+    right: -100px;
+    bottom: -120px;
+    background: rgba(90, 80, 255, .13);
+}
+
+
+/* TERMS ICON */
+
+.zenix-terms-logo {
+    display: grid;
+    place-items: center;
+    width: 78px;
+    height: 78px;
+    flex: 0 0 78px;
+
+    border: 1px solid rgba(0, 225, 255, .65);
+    border-radius: 24px;
+
+    color: #72efff;
+    background: linear-gradient(
+        145deg,
+        rgba(0, 190, 255, .19),
+        rgba(65, 95, 255, .15)
+    );
+
+    font-size: 2.7rem;
+    font-weight: 800;
+
+    box-shadow:
+        0 0 15px rgba(0, 220, 255, .24),
+        0 0 35px rgba(0, 170, 255, .14),
+        inset 0 0 18px rgba(0, 210, 255, .12);
+
+    text-shadow: 0 0 15px rgba(0, 220, 255, .75);
+}
+
+.zenix-terms-eyebrow {
+    color: #52e6ff;
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .2em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.zenix-terms-hero h2 {
+    max-width: 900px;
+    margin: 0;
+    color: #f1fcff;
+    font-size: clamp(1.65rem, 4.2vw, 2.6rem);
+    font-weight: 900;
+    line-height: 1.3;
+    text-align: center;
+    text-shadow:
+        0 0 9px rgba(0, 220, 255, .48),
+        0 0 30px rgba(0, 150, 255, .25);
+}
+
+.zenix-terms-hero p {
+    max-width: 760px;
+    margin: 0;
+    color: #c2deed;
+    font-size: clamp(.94rem, 1.4vw, 1.08rem);
+    line-height: 1.9;
+}
+
+
+/* TERMS SECTIONS */
+
+.zenix-terms-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+    width: 100%;
+    max-width: 1020px;
+    margin: 0 auto;
+}
+
+.zenix-terms-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: 17px;
+    row-gap: 9px;
+
+    min-width: 0;
+    padding: 24px 26px;
+
+    border: 1px solid rgba(0, 205, 255, .19);
+    border-radius: 19px;
+
+    background: linear-gradient(
+        120deg,
+        rgba(12, 35, 60, .88),
+        rgba(10, 24, 48, .94)
+    );
+
+    box-shadow:
+        0 7px 24px rgba(0, 0, 0, .13),
+        inset 0 0 17px rgba(0, 170, 255, .025);
+
+    transition:
+        transform .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease;
+}
+
+.zenix-terms-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(0, 220, 255, .43);
+
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, .2),
+        0 0 19px rgba(0, 190, 255, .08);
+}
+
+.zenix-terms-number {
+    display: grid;
+    place-items: center;
+    grid-row: span 2;
+
+    width: 43px;
+    height: 43px;
+
+    border: 1px solid rgba(0, 220, 255, .32);
+    border-radius: 13px;
+
+    color: #55e6ff;
+    background: rgba(0, 190, 255, .09);
+
+    font-size: .85rem;
+    font-weight: 850;
+    letter-spacing: .04em;
+
+    box-shadow: 0 0 15px rgba(0, 190, 255, .08);
+}
+
+.zenix-terms-card h3 {
+    align-self: center;
+    min-width: 0;
+    margin: 0;
+
+    color: #eafaff;
+    font-size: clamp(1rem, 1.5vw, 1.18rem);
+    font-weight: 850;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+
+    text-shadow: 0 0 12px rgba(0, 205, 255, .2);
+}
+
+.zenix-terms-card p {
+    grid-column: 2;
+    min-width: 0;
+    margin: 0;
+
+    color: #bcd5e5;
+    font-size: .96rem;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+
+/* FOOTER */
+
+.zenix-terms-footer {
+    max-width: 1020px;
+    margin: 38px auto 5px;
+    padding: 30px 20px 20px;
+    border-top: 1px solid rgba(0, 205, 255, .2);
+    text-align: center;
+}
+
+.zenix-terms-footer h2 {
+    margin: 0 0 12px;
+    color: #6beaff;
+    font-size: clamp(1.05rem, 2.5vw, 1.45rem);
+    font-weight: 900;
+    line-height: 1.5;
+    text-shadow: 0 0 15px rgba(0, 205, 255, .23);
+}
+
+.zenix-terms-footer p {
+    margin: 0 auto 18px;
+    color: #bed6e4;
+    font-size: .95rem;
+    line-height: 1.8;
+}
+
+.zenix-terms-footer > span {
+    display: block;
+    margin-top: 22px;
+    color: #55dff7;
+    font-size: .7rem;
+    font-weight: 750;
+    letter-spacing: .17em;
+}
+
+
+/* LIGHT THEME */
+
+html[data-theme="light"] .zenix-terms-hero {
+    border-color: rgba(0, 145, 205, .25);
+    background:
+        radial-gradient(
+            ellipse at 15% 15%,
+            rgba(0, 190, 255, .12),
+            transparent 48%
+        ),
+        radial-gradient(
+            ellipse at 88% 85%,
+            rgba(100, 110, 255, .10),
+            transparent 45%
+        ),
+        linear-gradient(135deg, #effaff, #e9f2ff);
+    box-shadow: 0 15px 38px rgba(40, 90, 130, .09);
+}
+
+html[data-theme="light"] .zenix-terms-hero h2 {
+    color: #123956;
+    text-shadow: 0 0 14px rgba(0, 170, 220, .13);
+}
+
+html[data-theme="light"] .zenix-terms-hero p {
+    color: #47677e;
+}
+
+html[data-theme="light"] .zenix-terms-card {
+    border-color: rgba(0, 140, 190, .18);
+    background: linear-gradient(120deg, #ffffff, #f2f9ff);
+    box-shadow: 0 6px 20px rgba(30, 90, 130, .055);
+}
+
+html[data-theme="light"] .zenix-terms-card h3 {
+    color: #173c58;
+}
+
+html[data-theme="light"] .zenix-terms-card p {
+    color: #4c687d;
+}
+
+html[data-theme="light"] .zenix-terms-footer p {
+    color: #536f83;
+}
+
+
+/* TABLET */
+
+@media (max-width: 900px) {
+    .zenix-terms-page {
+        padding: 22px;
+    }
+
+    .zenix-terms-hero {
+        min-height: 280px;
+        margin-bottom: 30px;
+    }
+
+    .zenix-terms-card {
+        padding: 22px;
+    }
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .zenix-terms-page {
+        padding: 14px;
+    }
+
+    .zenix-terms-page .back-home {
+        margin-bottom: 17px;
+    }
+
+    .zenix-terms-hero {
+        min-height: 245px;
+        gap: 15px;
+        margin-bottom: 25px;
+        padding: 28px 17px;
+        border-radius: 23px;
+    }
+
+    .zenix-terms-logo {
+        width: 65px;
+        height: 65px;
+        flex-basis: 65px;
+        border-radius: 19px;
+        font-size: 2.2rem;
+    }
+
+    .zenix-terms-eyebrow {
+        font-size: .64rem;
+        letter-spacing: .12em;
+    }
+
+    .zenix-terms-hero h2 {
+        font-size: clamp(1.4rem, 7vw, 1.85rem);
+    }
+
+    .zenix-terms-hero p {
+        font-size: .9rem;
+        line-height: 1.75;
+    }
+
+    .zenix-terms-content {
+        gap: 11px;
+    }
+
+    .zenix-terms-card {
+        grid-template-columns: 36px minmax(0, 1fr);
+        column-gap: 12px;
+        row-gap: 8px;
+        padding: 17px 14px;
+        border-radius: 15px;
+    }
+
+    .zenix-terms-number {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        font-size: .75rem;
+    }
+
+    .zenix-terms-card h3 {
+        font-size: .94rem;
+        line-height: 1.55;
+    }
+
+    .zenix-terms-card p {
+        font-size: .88rem;
+        line-height: 1.8;
+    }
+
+    .zenix-terms-footer {
+        margin-top: 27px;
+        padding: 25px 12px 15px;
+    }
+
+    .zenix-terms-footer p {
+        font-size: .88rem;
+    }
+
+    .zenix-terms-footer > span {
+        font-size: .61rem;
+        letter-spacing: .12em;
+    }
+}
+
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+    .zenix-terms-page {
+        padding: 11px;
+    }
+
+    .zenix-terms-card {
+        grid-template-columns: 31px minmax(0, 1fr);
+        column-gap: 10px;
+        padding: 14px 11px;
+    }
+
+    .zenix-terms-number {
+        width: 30px;
+        height: 30px;
+        font-size: .68rem;
+    }
+
+    .zenix-terms-card h3 {
+        font-size: .87rem;
+    }
+
+    .zenix-terms-card p {
+        font-size: .84rem;
+    }
+}
+
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+    .zenix-terms-page *,
+    .zenix-terms-page *::before,
+    .zenix-terms-page *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* ==========================================================
+   ZENIX — FIVE PAGES LIGHT THEME COMPLETE FIX
+   HOME / ABOUT / BUY / PRICING / PRIVACY
+
+   Scoped exclusively to the five target pages.
+   Dark mode and other pages remain unchanged.
+========================================================== */
+
+
+/* ----------------------------------------------------------
+   1. PAGE BACKGROUNDS
+---------------------------------------------------------- */
+
+html[data-theme="light"] #homePage,
+html[data-theme="light"] #aboutPage,
+html[data-theme="light"] #buyPage,
+html[data-theme="light"] #pricingPage,
+html[data-theme="light"] #privacyPage {
+    color: #203a52 !important;
+    background: transparent !important;
+}
+
+
+/* ----------------------------------------------------------
+   2. HOME PAGE — HERO
+---------------------------------------------------------- */
+
+html[data-theme="light"] #homePage .zenix-home-hero {
+    border: 1px solid #c5ddec !important;
+
+    background:
+        radial-gradient(
+            ellipse at 15% 15%,
+            rgba(60, 180, 235, .14),
+            transparent 47%
+        ),
+        radial-gradient(
+            ellipse at 88% 85%,
+            rgba(115, 135, 245, .10),
+            transparent 45%
+        ),
+        linear-gradient(
+            135deg,
+            #ffffff,
+            #eaf4fc
+        ) !important;
+
+    box-shadow:
+        0 16px 42px rgba(45, 90, 130, .09),
+        inset 0 1px 0 rgba(255, 255, 255, .9) !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-hero::after {
+    border-color: rgba(0, 145, 210, .11) !important;
+    box-shadow:
+        0 0 0 22px rgba(0, 145, 210, .025),
+        0 0 0 54px rgba(0, 145, 210, .018),
+        0 0 80px rgba(0, 145, 210, .07) !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-badge {
+    color: #087eab !important;
+    background: #e4f5fd !important;
+    border-color: #c4e5f3 !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-kicker {
+    color: #2784b4 !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-title {
+    color: #173b58 !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-subtitle {
+    color: #315d7c !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-greeting {
+    color: #506f87 !important;
+}
+
+
+/* HOME HERO BUTTONS */
+
+html[data-theme="light"] #homePage .zenix-home-primary-btn {
+    color: #ffffff !important;
+    background: linear-gradient(
+        135deg,
+        #168fd0,
+        #0879bd
+    ) !important;
+
+    border-color: #168bc5 !important;
+
+    box-shadow:
+        0 6px 17px rgba(0, 125, 190, .17) !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-secondary-btn {
+    color: #17628e !important;
+    background: #f3faff !important;
+    border-color: #bfdced !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-secondary-btn:hover {
+    color: #075d93 !important;
+    background: #e6f4fc !important;
+    border-color: #83c5e5 !important;
+}
+
+
+/* HOME ENERGY EMBLEM */
+
+html[data-theme="light"] #homePage .zenix-home-art {
+    filter: drop-shadow(
+        0 0 30px rgba(0, 145, 220, .16)
+    ) !important;
+}
+
+html[data-theme="light"] #homePage .zenix-energy-core {
+    box-shadow:
+        0 0 32px rgba(0, 150, 220, .15) !important;
+}
+
+
+/* HOME QUICK ACCESS */
+
+html[data-theme="light"] #homePage .zenix-home-section-heading h2 {
+    color: #21445e !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-section-kicker {
+    color: #2485b4 !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-section-line {
+    background: linear-gradient(
+        90deg,
+        #b5dced,
+        transparent
+    ) !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-quick-card {
+    color: #25445c !important;
+
+    border: 1px solid #d2e4ef !important;
+    background: linear-gradient(
+        145deg,
+        #ffffff,
+        #f0f7fc
+    ) !important;
+
+    box-shadow:
+        0 6px 20px rgba(35, 85, 125, .055),
+        inset 0 1px 0 #ffffff !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-quick-card:hover {
+    background: linear-gradient(
+        145deg,
+        #ffffff,
+        #e7f5fd
+    ) !important;
+
+    border-color: #93c9e5 !important;
+
+    box-shadow:
+        0 10px 25px rgba(30, 110, 160, .10) !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-card-icon {
+    color: #087fae !important;
+    background: #e5f4fc !important;
+    border-color: #c6e3f2 !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-card-copy strong {
+    color: #234760 !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-card-copy small {
+    color: #668096 !important;
+}
+
+html[data-theme="light"] #homePage .zenix-home-card-arrow {
+    color: #1687b9 !important;
+}
+
+
+/* HOME CHAT AREA */
+
+html[data-theme="light"] #homePage .zenix-home-chat {
+    background: transparent !important;
+}
+
+html[data-theme="light"] #homePage .messages {
+    color: #253f55 !important;
+    background: rgba(255, 255, 255, .55) !important;
+    border-color: #d7e5ef !important;
+}
+
+html[data-theme="light"] #homePage .input-area {
+    background: #f5faff !important;
+    border-color: #d4e4ef !important;
+}
+
+html[data-theme="light"] #homePage #userInput {
+    color: #253f55 !important;
+    background: #ffffff !important;
+    border-color: #c8dce9 !important;
+}
+
+html[data-theme="light"] #homePage #userInput::placeholder {
+    color: #8a9fb0 !important;
+}
+
+
+/* ----------------------------------------------------------
+   3. ABOUT US AND PRIVACY — HERO PANEL
+---------------------------------------------------------- */
+
+html[data-theme="light"] #aboutPage .zenix-about-hero,
+html[data-theme="light"] #privacyPage .zenix-about-hero {
+    border: 1px solid #c5ddec !important;
+
+    background:
+        radial-gradient(
+            ellipse at 15% 15%,
+            rgba(60, 180, 235, .12),
+            transparent 48%
+        ),
+        radial-gradient(
+            ellipse at 88% 85%,
+            rgba(110, 130, 245, .09),
+            transparent 46%
+        ),
+        linear-gradient(
+            140deg,
+            #ffffff,
+            #edf6fc
+        ) !important;
+
+    box-shadow:
+        0 16px 40px rgba(40, 90, 130, .075),
+        inset 0 1px 0 #ffffff !important;
+}
+
+html[data-theme="light"] #aboutPage .zenix-about-hero::before,
+html[data-theme="light"] #privacyPage .zenix-about-hero::before {
+    background: rgba(40, 165, 225, .09) !important;
+    box-shadow: 0 0 75px rgba(40, 165, 225, .10) !important;
+}
+
+html[data-theme="light"] #aboutPage .zenix-about-hero::after,
+html[data-theme="light"] #privacyPage .zenix-about-hero::after {
+    background: rgba(90, 130, 235, .075) !important;
+    box-shadow: 0 0 85px rgba(90, 130, 235, .08) !important;
+}
+
+
+/* ABOUT / PRIVACY LOGO */
+
+html[data-theme="light"] #aboutPage .zenix-about-logo,
+html[data-theme="light"] #privacyPage .zenix-about-logo {
+    color: #087eb0 !important;
+
+    background: linear-gradient(
+        145deg,
+        #e7f7ff,
+        #e9efff
+    ) !important;
+
+    border-color: #a9d8ed !important;
+
+    text-shadow:
+        0 0 12px rgba(0, 155, 210, .18) !important;
+
+    box-shadow:
+        0 0 18px rgba(0, 160, 220, .10),
+        inset 0 0 18px rgba(0, 170, 230, .07) !important;
+}
+
+
+/* ABOUT / PRIVACY EYEBROW */
+
+html[data-theme="light"] #aboutPage .zenix-about-eyebrow,
+html[data-theme="light"] #privacyPage .zenix-about-eyebrow {
+    color: #177cab !important;
+    background: #e7f5fc !important;
+    border-color: #c3e1ef !important;
+    text-shadow: none !important;
+}
+
+
+/* ABOUT / PRIVACY HEADINGS */
+
+html[data-theme="light"] #aboutPage .zenix-about-hero h2,
+html[data-theme="light"] #privacyPage .zenix-about-hero h2 {
+    color: #183d59 !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] #aboutPage .zenix-about-hero p,
+html[data-theme="light"] #privacyPage .zenix-about-hero p {
+    color: #536f84 !important;
+}
+
+
+/* ----------------------------------------------------------
+   4. ABOUT US AND PRIVACY — INFORMATION CARDS
+---------------------------------------------------------- */
+
+html[data-theme="light"] #aboutPage .zenix-about-card,
+html[data-theme="light"] #privacyPage .zenix-about-card {
+    border: 1px solid #d2e3ee !important;
+
+    background:
+        radial-gradient(
+            circle at 100% 0%,
+            rgba(0, 160, 220, .055),
+            transparent 50%
+        ),
+        linear-gradient(
+            145deg,
+            #ffffff,
+            #f0f7fc
+        ) !important;
+
+    box-shadow:
+        0 9px 26px rgba(40, 85, 120, .065),
+        inset 0 1px 0 #ffffff !important;
+}
+
+html[data-theme="light"] #aboutPage .zenix-about-card::before,
+html[data-theme="light"] #privacyPage .zenix-about-card::before {
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #4ab6dc,
+        #7c91e8,
+        transparent
+    ) !important;
+
+    box-shadow:
+        0 0 9px rgba(0, 155, 205, .22) !important;
+}
+
+html[data-theme="light"] #aboutPage .zenix-about-card:hover,
+html[data-theme="light"] #privacyPage .zenix-about-card:hover {
+    transform: translateY(-4px);
+
+    border-color: #9ccde3 !important;
+
+    box-shadow:
+        0 14px 32px rgba(35, 105, 150, .10),
+        0 0 15px rgba(0, 160, 210, .055) !important;
+}
+
+
+/* CARD ICONS */
+
+html[data-theme="light"] #aboutPage .zenix-about-icon,
+html[data-theme="light"] #privacyPage .zenix-about-icon {
+    color: #147eaa !important;
+
+    background: linear-gradient(
+        145deg,
+        #e4f5fc,
+        #eef3ff
+    ) !important;
+
+    border-color: #c3e1ef !important;
+
+    box-shadow:
+        0 0 13px rgba(0, 150, 200, .075) !important;
+}
+
+
+/* CARD HEADINGS */
+
+html[data-theme="light"] #aboutPage .zenix-about-card h3,
+html[data-theme="light"] #privacyPage .zenix-about-card h3 {
+    color: #21445e !important;
+    text-shadow: none !important;
+}
+
+
+/* CARD PARAGRAPHS */
+
+html[data-theme="light"] #aboutPage .zenix-about-card p,
+html[data-theme="light"] #privacyPage .zenix-about-card p {
+    color: #536e82 !important;
+}
+
+
+/* FOOTERS */
+
+html[data-theme="light"] #aboutPage .zenix-about-footer,
+html[data-theme="light"] #privacyPage .zenix-about-footer {
+    color: #177da7 !important;
+    border-top-color: #d1e4ef !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] #aboutPage .zenix-about-footer h2,
+html[data-theme="light"] #privacyPage .zenix-about-footer h2 {
+    color: #214b67 !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] #aboutPage .zenix-about-footer span,
+html[data-theme="light"] #privacyPage .zenix-about-footer span,
+html[data-theme="light"] #aboutPage .zenix-about-footer p,
+html[data-theme="light"] #privacyPage .zenix-about-footer p {
+    color: #59788e !important;
+    text-shadow: none !important;
+}
+
+
+/* ----------------------------------------------------------
+   5. BUY PAGE
+---------------------------------------------------------- */
+
+html[data-theme="light"] #buyPage .zenix-buy-hero {
+    border: 1px solid #c5ddec !important;
+
+    background:
+        radial-gradient(
+            ellipse at 15% 15%,
+            rgba(60, 180, 235, .12),
+            transparent 48%
+        ),
+        linear-gradient(
+            140deg,
+            #ffffff,
+            #edf6fc
+        ) !important;
+
+    box-shadow:
+        0 15px 38px rgba(40, 90, 130, .07) !important;
+}
+
+html[data-theme="light"] #buyPage .zenix-buy-hero h2 {
+    color: #183d59 !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] #buyPage .zenix-buy-hero p {
+    color: #536f84 !important;
+}
+
+html[data-theme="light"] #buyPage .zenix-status-badge {
+    color: #087fae !important;
+    background: #e5f5fc !important;
+    border-color: #c1e1ef !important;
+}
+
+
+/* ----------------------------------------------------------
+   6. PRICING PAGE
+---------------------------------------------------------- */
+
+html[data-theme="light"] #pricingPage .content-page-header {
+    border-color: #d5e4ee !important;
+    background: transparent !important;
+}
+
+html[data-theme="light"] #pricingPage .content-heading h2 {
+    color: #183d59 !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] #pricingPage .content-heading p {
+    color: #59758a !important;
+}
+
+html[data-theme="light"] #pricingPage .content-eyebrow {
+    color: #1684b3 !important;
+}
+
+html[data-theme="light"] #pricingPage .content-icon {
+    border-color: #c7e1ef !important;
+    background: #e9f6fc !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="light"] #pricingPage .content-icon-img {
+    filter: none !important;
+}
+
+
+/* PRICING CARDS */
+
+html[data-theme="light"] #pricingPage .zenix-about-card {
+    border: 1px solid #d2e3ee !important;
+
+    background:
+        radial-gradient(
+            circle at 100% 0%,
+            rgba(0, 160, 220, .055),
+            transparent 50%
+        ),
+        linear-gradient(
+            145deg,
+            #ffffff,
+            #f0f7fc
+        ) !important;
+
+    box-shadow:
+        0 9px 26px rgba(40, 85, 120, .065),
+        inset 0 1px 0 #ffffff !important;
+}
+
+html[data-theme="light"] #pricingPage .zenix-about-card h3 {
+    color: #21445e !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] #pricingPage .zenix-about-card p {
+    color: #536e82 !important;
+}
+
+html[data-theme="light"] #pricingPage .zenix-about-card .zenix-about-icon {
+    color: #147eaa !important;
+    background: #e5f5fc !important;
+    border-color: #c3e1ef !important;
+}
+
+html[data-theme="light"] #pricingPage .zenix-about-card:hover {
+    border-color: #9ccde3 !important;
+    box-shadow:
+        0 13px 30px rgba(35, 105, 150, .09) !important;
+}
+
+html[data-theme="light"] #pricingPage .content-footer-note {
+    color: #59788e !important;
+    background: #edf6fc !important;
+    border-color: #d1e4ef !important;
+}
+
+
+/* ----------------------------------------------------------
+   7. TARGET PAGE BACK BUTTONS
+---------------------------------------------------------- */
+
+html[data-theme="light"] #aboutPage .back-home,
+html[data-theme="light"] #buyPage .back-home,
+html[data-theme="light"] #pricingPage .back-home,
+html[data-theme="light"] #privacyPage .back-home {
+    color: #176b98 !important;
+    background: #edf7fc !important;
+    border-color: #c8e0ed !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="light"] #aboutPage .back-home:hover,
+html[data-theme="light"] #buyPage .back-home:hover,
+html[data-theme="light"] #pricingPage .back-home:hover,
+html[data-theme="light"] #privacyPage .back-home:hover {
+    color: #075d8b !important;
+    background: #e0f2fb !important;
+    border-color: #8fc6e2 !important;
+}
+
+
+/* ----------------------------------------------------------
+   8. RESPONSIVE LIGHT MODE
+---------------------------------------------------------- */
+
+@media (max-width: 600px) {
+
+    html[data-theme="light"] #homePage .zenix-home-hero {
+        background: linear-gradient(
+            145deg,
+            #ffffff,
+            #eaf5fc
+        ) !important;
+    }
+
+    html[data-theme="light"] #aboutPage .zenix-about-card,
+    html[data-theme="light"] #privacyPage .zenix-about-card,
+    html[data-theme="light"] #pricingPage .zenix-about-card {
+        background: linear-gradient(
+            145deg,
+            #ffffff,
+            #f1f8fc
+        ) !important;
+    }
+
+    html[data-theme="light"] #buyPage .zenix-buy-hero {
+        background: linear-gradient(
+            145deg,
+            #ffffff,
+            #edf6fc
+        ) !important;
+    }
+}
+
+
+/* ==========================================
+   ZENIX LIGHT MODE NAV TEXT VISIBILITY FIX
+========================================== */
+
+html[data-theme="light"] .sidebar nav.zenix-navigation > .zenix-nav-btn[data-page]:hover:not(.active),
+html[data-theme="light"] .sidebar nav.zenix-navigation > .zenix-nav-btn[data-page]:hover:not(.active) span {
+    color: #174b75 !important;
+}
+
+html[data-theme="light"] .sidebar nav.zenix-navigation > .zenix-nav-btn[data-page].active,
+html[data-theme="light"] .sidebar nav.zenix-navigation > .zenix-nav-btn[data-page].active span {
+    color: #203a52 !important;
+}
+
+/* =====================================================
+   ZENIX AI — PREMIUM PRICING SYSTEM
+   FREE / PRO / ULTRA
+   Titanium • Blue-Cyan • Purple Neon
+===================================================== */
+
+.zenix-pricing-section {
+    --pricing-blue: #20c8ff;
+    --pricing-cyan: #00e5ff;
+    --pricing-purple: #a879ff;
+    --pricing-silver: #aebbd0;
+    --pricing-text: #f4f8ff;
+    --pricing-muted: #98a9bf;
+
+    width: 100%;
+    max-width: 1250px;
+    margin: 45px auto;
+    padding: 25px 18px 40px;
+    box-sizing: border-box;
+    color: var(--pricing-text);
+    font-family: inherit;
+}
+
+/* ================= HEADER ================= */
+
+.zenix-pricing-header {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 42px;
+}
+
+.zenix-pricing-eyebrow {
+    display: inline-block;
+    padding: 7px 17px;
+    margin-bottom: 15px;
+
+    color: var(--pricing-cyan);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+
+    border: 1px solid rgba(32, 200, 255, 0.3);
+    background: rgba(32, 200, 255, 0.07);
+    border-radius: 30px;
+}
+
+.zenix-pricing-header h2 {
+    margin: 0 0 14px;
+
+    font-size: clamp(27px, 4vw, 42px);
+    font-weight: 900;
+    line-height: 1.2;
+
+    background: linear-gradient(
+        110deg,
+        #ffffff 10%,
+        #8eeaff 55%,
+        #a879ff 100%
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.zenix-pricing-header p {
+    margin: 0;
+    color: var(--pricing-muted);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* ================= PACKAGE GRID ================= */
+
+.zenix-pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 23px;
+}
+
+/* ================= PACKAGE CARD ================= */
+
+.zenix-pricing-section .zenix-package {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    padding: 27px 23px 23px;
+
+    border-radius: 22px;
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            155deg,
+            rgba(28, 39, 57, 0.97),
+            rgba(12, 18, 30, 0.99)
+        );
+
+    border: 1px solid rgba(164, 190, 220, 0.15);
+
+    box-shadow:
+        0 12px 35px rgba(0, 0, 0, 0.27),
+        inset 0 1px 0 rgba(255, 255, 255, 0.045);
+
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.zenix-pricing-section .zenix-package::before {
+    content: "";
+    position: absolute;
+
+    top: -100px;
+    right: -100px;
+
+    width: 210px;
+    height: 210px;
+
+    border-radius: 50%;
+    filter: blur(65px);
+    opacity: 0.12;
+
+    pointer-events: none;
+}
+
+.zenix-pricing-section .zenix-package > * {
+    position: relative;
+    z-index: 1;
+}
+
+.zenix-pricing-section .zenix-package:hover {
+    transform: translateY(-7px);
+}
+
+/* ================= FREE CARD ================= */
+
+.zenix-pricing-section .zenix-package-free {
+    border-color: rgba(174, 187, 208, 0.24);
+}
+
+.zenix-package-free::before {
+    background: #9eacc2;
+}
+
+.zenix-package-free:hover {
+    border-color: rgba(174, 187, 208, 0.6);
+    box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.32),
+        0 0 22px rgba(174, 187, 208, 0.08);
+}
+
+.zenix-package-free .zenix-package-icon {
+    color: #c5d2e4;
+    background: rgba(174, 187, 208, 0.1);
+    border-color: rgba(174, 187, 208, 0.28);
+}
+
+.zenix-package-free .zenix-package-tag {
+    color: #c0ccdc;
+}
+
+/* ================= PRO CARD ================= */
+
+.zenix-pricing-section .zenix-package-pro {
+    border-color: rgba(32, 200, 255, 0.55);
+
+    background:
+        linear-gradient(
+            155deg,
+            rgba(17, 52, 75, 0.98),
+            rgba(11, 21, 36, 0.99)
+        );
+
+    box-shadow:
+        0 15px 40px rgba(0, 0, 0, 0.3),
+        0 0 25px rgba(32, 200, 255, 0.09),
+        inset 0 1px 0 rgba(32, 200, 255, 0.12);
+}
+
+.zenix-package-pro::before {
+    background: #20c8ff;
+    opacity: 0.17;
+}
+
+.zenix-package-pro:hover {
+    border-color: var(--pricing-cyan);
+
+    box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.35),
+        0 0 30px rgba(32, 200, 255, 0.17);
+}
+
+.zenix-package-pro .zenix-package-icon {
+    color: var(--pricing-cyan);
+    background: rgba(32, 200, 255, 0.12);
+    border-color: rgba(32, 200, 255, 0.4);
+}
+
+.zenix-package-pro .zenix-package-tag {
+    color: var(--pricing-cyan);
+}
+
+/* ================= ULTRA CARD ================= */
+
+.zenix-pricing-section .zenix-package-ultra {
+    border-color: rgba(168, 121, 255, 0.55);
+
+    background:
+        linear-gradient(
+            155deg,
+            rgba(47, 30, 77, 0.97),
+            rgba(17, 16, 35, 0.99)
+        );
+
+    box-shadow:
+        0 15px 40px rgba(0, 0, 0, 0.3),
+        0 0 25px rgba(168, 121, 255, 0.09),
+        inset 0 1px 0 rgba(168, 121, 255, 0.12);
+}
+
+.zenix-package-ultra::before {
+    background: #a879ff;
+    opacity: 0.18;
+}
+
+.zenix-package-ultra:hover {
+    border-color: #c5a0ff;
+
+    box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.35),
+        0 0 32px rgba(168, 121, 255, 0.2);
+}
+
+.zenix-package-ultra .zenix-package-icon {
+    color: #c7a5ff;
+    background: rgba(168, 121, 255, 0.13);
+    border-color: rgba(168, 121, 255, 0.4);
+}
+
+.zenix-package-ultra .zenix-package-tag {
+    color: #c7a5ff;
+}
+
+/* ================= ICON AND LABEL ================= */
+
+.zenix-package-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+
+    margin-bottom: 23px;
+}
+
+.zenix-package-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 53px;
+    height: 53px;
+
+    border: 1px solid;
+    border-radius: 16px;
+
+    font-size: 27px;
+
+    box-shadow:
+        inset 0 0 15px rgba(255, 255, 255, 0.025);
+}
+
+.zenix-package-tag {
+    padding: 7px 12px;
+
+    border-radius: 20px;
+    border: 1px solid currentColor;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+
+    opacity: 0.9;
+}
+
+/* ================= RECOMMENDED LABEL ================= */
+
+.zenix-package-featured {
+    display: inline-flex;
+    align-self: flex-start;
+
+    margin-bottom: 13px;
+    padding: 6px 11px;
+
+    color: #baf4ff;
+    background: rgba(32, 200, 255, 0.12);
+
+    border: 1px solid rgba(32, 200, 255, 0.35);
+    border-radius: 7px;
+
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+/* ================= PACKAGE TITLES ================= */
+
+.zenix-pricing-section .zenix-package h3 {
+    margin: 0 0 10px;
+
+    color: #ffffff;
+    font-size: 29px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.zenix-pricing-section .zenix-package-pro h3 {
+    color: #55d5ff;
+}
+
+.zenix-pricing-section .zenix-package-ultra h3 {
+    color: #c5a1ff;
+}
+
+.zenix-package-description {
+    min-height: 48px;
+
+    margin: 0 0 19px;
+
+    color: #a8b7cb;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* ================= PRICE ================= */
+
+.zenix-package-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+
+    min-height: 42px;
+    margin-bottom: 20px;
+}
+
+.zenix-price-value {
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 900;
+}
+
+.zenix-package-pro .zenix-price-value {
+    color: #55d5ff;
+}
+
+.zenix-package-ultra .zenix-price-value {
+    color: #c5a1ff;
+}
+
+.zenix-price-period {
+    color: #8496ad;
+    font-size: 12px;
+}
+
+/* ================= DIVIDER ================= */
+
+.zenix-package-line {
+    width: 100%;
+    height: 1px;
+    margin: 0 0 21px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(174, 187, 208, 0.35),
+        transparent
+    );
+}
+
+.zenix-package-pro .zenix-package-line {
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(32, 200, 255, 0.65),
+        transparent
+    );
+}
+
+.zenix-package-ultra .zenix-package-line {
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(168, 121, 255, 0.65),
+        transparent
+    );
+}
+
+/* ================= FEATURE TITLE ================= */
+
+.zenix-pricing-section .zenix-package h4 {
+    margin: 0 0 15px;
+
+    color: #dce8f5;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+/* ================= FEATURE LIST ================= */
+
+.zenix-package-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0;
+
+    width: 100%;
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.zenix-package-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 11px 0;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.065);
+
+    color: #afbed0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.zenix-package-list li:last-child {
+    border-bottom: none;
+}
+
+.zenix-package-list li span {
+    flex: 1;
+    min-width: 0;
+}
+
+.zenix-package-list li strong {
+    flex-shrink: 0;
+
+    color: #f0f6ff;
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.zenix-package-pro .zenix-package-list li strong {
+    color: #5bd9ff;
+}
+
+.zenix-package-ultra .zenix-package-list li strong {
+    color: #c7a5ff;
+}
+
+/* ================= PACKAGE FOOTER ================= */
+
+.zenix-package-footer {
+    margin-top: auto;
+    padding: 18px 0 0;
+
+    color: #8fa4bb;
+    font-size: 11px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+.zenix-package-pro .zenix-package-footer {
+    color: #78dfff;
+}
+
+.zenix-package-ultra .zenix-package-footer {
+    color: #c1a2ff;
+}
+
+/* ================= BOTTOM NOTE ================= */
+
+.zenix-pricing-note {
+    max-width: 700px;
+    margin: 28px auto 0;
+
+    color: #74869d;
+    font-size: 11px;
+    line-height: 1.8;
+    text-align: center;
+}
+
+/* ================= RESPONSIVE TABLETS ================= */
+
+@media (max-width: 1050px) {
+
+    .zenix-pricing-section {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .zenix-pricing-grid {
+        gap: 15px;
+    }
+
+    .zenix-pricing-section .zenix-package {
+        padding: 23px 17px;
+    }
+
+    .zenix-package-list li {
+        font-size: 11px;
+    }
+}
+
+/* ================= RESPONSIVE MOBILE ================= */
+
+@media (max-width: 800px) {
+
+    .zenix-pricing-section {
+        margin: 25px auto;
+        padding: 15px 12px 30px;
+    }
+
+    .zenix-pricing-header {
+        margin-bottom: 30px;
+    }
+
+    .zenix-pricing-header h2 {
+        font-size: 29px;
+    }
+
+    .zenix-pricing-grid {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+        margin: auto;
+        gap: 18px;
+    }
+
+    .zenix-pricing-section .zenix-package {
+        padding: 25px 22px;
+        border-radius: 19px;
+    }
+
+    .zenix-package-description {
+        min-height: auto;
+    }
+
+    .zenix-package-list li {
+        font-size: 13px;
+    }
+
+    .zenix-package-list li strong {
+        font-size: 13px;
+    }
+
+    .zenix-pricing-section .zenix-package:hover {
+        transform: translateY(-3px);
+    }
+}
+
+/* ================= SMALL MOBILE ================= */
+
+@media (max-width: 380px) {
+
+    .zenix-pricing-section {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .zenix-pricing-section .zenix-package {
+        padding: 21px 15px;
+    }
+
+    .zenix-package-list li {
+        gap: 8px;
+        font-size: 11px;
+    }
+
+    .zenix-package-list li strong {
+        font-size: 11px;
+    }
+
+    .zenix-package-icon {
+        width: 46px;
+        height: 46px;
+        font-size: 24px;
+    }
+}
+
+/* ================= REDUCED MOTION ================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .zenix-pricing-section .zenix-package {
+        transition: none;
+    }
+
+    .zenix-pricing-section .zenix-package:hover {
+        transform: none;
+    }
+}
+
+/* ZENIX PREMIUM PRICING — SIZE FIX */
+
+.zenix-pricing-section {
+    width: 100%;
+    max-width: 1350px;
+    margin: 45px auto;
+    padding: 25px 20px 40px;
+    box-sizing: border-box;
+}
+
+.zenix-pricing-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+
+    gap: 28px;
+    align-items: stretch;
+    width: 100%;
+}
+
+.zenix-pricing-section .zenix-package {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 30px 26px;
+    border-radius: 23px;
+}
+
+.zenix-package-list li {
+    font-size: 13px;
+    padding: 13px 0;
+    gap: 15px;
+}
+
+.zenix-package-list li span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.zenix-package-list li strong {
+    flex-shrink: 0;
+    font-size: 13px;
+}
+
+@media (max-width: 800px) {
+    .zenix-pricing-grid {
+        grid-template-columns: 1fr;
+        max-width: 550px;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 450px) {
+    .zenix-pricing-section {
+        padding: 15px 10px;
+    }
+
+    .zenix-pricing-section .zenix-package {
+        padding: 23px 17px;
+    }
+}
+
+/* ZENIX CHAT ATTACHMENT PREVIEW STYLES */
+
+/* ZENIX CHAT ATTACHMENT PREVIEW STYLES */
+
+#homePage .zenix-home-chat .zenix-attachment-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 14px;
+    padding: 13px;
+    border: 1px solid rgba(57, 190, 235, .25);
+    border-radius: 16px;
+    background: rgba(5, 19, 34, .82);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+}
+
+#homePage .zenix-home-chat .zenix-attachment-preview[hidden] {
+    display: none !important;
+}
+
+.zenix-attachment-heading {
+    color: #9ceaff;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: .3px;
+}
+
+.zenix-attachment-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 10px;
+    width: 100%;
+}
+
+.zenix-attachment-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 9px;
+    box-sizing: border-box;
+    border: 1px solid rgba(75, 178, 222, .25);
+    border-radius: 12px;
+    background: linear-gradient(
+        135deg,
+        rgba(20, 48, 70, .85),
+        rgba(7, 22, 39, .92)
+    );
+    transition: border-color .2s ease, background .2s ease;
+}
+
+.zenix-attachment-item:hover {
+    border-color: rgba(0, 207, 255, .55);
+}
+
+.zenix-attachment-media {
+    display: grid;
+    place-items: center;
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    overflow: hidden;
+    border: 1px solid rgba(74, 190, 235, .22);
+    border-radius: 9px;
+    background: rgba(0, 151, 210, .12);
+}
+
+.zenix-attachment-media img,
+.zenix-attachment-media video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.zenix-attachment-file-icon {
+    padding: 4px;
+    color: #83e5ff;
+    font-size: 11px;
+    font-weight: 750;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.zenix-attachment-details {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.zenix-attachment-name {
+    overflow: hidden;
+    color: #e5f6ff;
+    font-size: 12px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.zenix-attachment-details small {
+    color: #8baabd;
+    font-size: 11px;
+}
+
+.zenix-attachment-remove {
+    display: grid;
+    flex: 0 0 28px;
+    place-items: center;
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid rgba(255, 105, 125, .28);
+    border-radius: 8px;
+    background: rgba(255, 80, 105, .09);
+    color: #ff9ba9;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.zenix-attachment-remove:hover {
+    border-color: rgba(255, 105, 125, .65);
+    background: rgba(255, 80, 105, .2);
+    transform: scale(1.06);
+}
+
+.zenix-attachment-status {
+    color: #ffbb86;
+    font-size: 12px;
+}
+
+#homePage .zenix-home-chat .input-area > #attachBtn {
+    display: grid;
+    flex: 0 0 48px;
+    place-items: center;
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid rgba(67, 194, 239, .48);
+    border-radius: 13px;
+    background: rgba(0, 161, 214, .13);
+    color: #91eaff;
+    box-shadow: 0 4px 15px rgba(0, 150, 220, .12);
+}
+
+#homePage .zenix-home-chat .input-area > #attachBtn:hover {
+    border-color: #00cfff;
+    background: rgba(0, 185, 235, .23);
+    color: #ffffff;
+    box-shadow: 0 0 18px rgba(0, 195, 255, .2);
+}
+
+#homePage .zenix-home-chat .input-area > #attachBtn svg {
+    width: 21px;
+    height: 21px;
+}
+
+html[data-theme="light"] #homePage .zenix-home-chat .zenix-attachment-preview {
+    border-color: #c7e1ef;
+    background: rgba(245, 251, 255, .96);
+}
+
+html[data-theme="light"] .zenix-attachment-heading {
+    color: #087bb3;
+}
+
+html[data-theme="light"] .zenix-attachment-item {
+    border-color: #cbdfea;
+    background: #ffffff;
+}
+
+html[data-theme="light"] .zenix-attachment-name {
+    color: #253f55;
+}
+
+html[data-theme="light"] .zenix-attachment-details small {
+    color: #72899b;
+}
+
+html[data-theme="light"] #homePage .zenix-home-chat .input-area > #attachBtn {
+    border-color: #a9d5eb;
+    background: #edf8ff;
+    color: #087cb6;
+}
+
+@media (max-width: 600px) {
+    .zenix-attachment-list {
+        grid-template-columns: 1fr;
+    }
+
+    #homePage .zenix-home-chat .input-area > #attachBtn {
+        flex-basis: 44px;
+        width: 44px;
+        min-width: 44px;
+        height: 44px;
+    }
+
+    .zenix-attachment-item {
+        width: 100%;
+    }
+}
